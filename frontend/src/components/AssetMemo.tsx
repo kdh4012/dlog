@@ -75,7 +75,7 @@ export default function AssetMemo() {
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="예) SOXL 1억 되면 절반 팔아서 채권·금 매수"
                 maxLength={2000}
-                rows={5}
+                rows={8}
                 autoFocus
               />
               {error && <p className="error small">{error}</p>}

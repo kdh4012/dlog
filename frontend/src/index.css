@@ -2210,6 +2210,27 @@ button.memo-btn:not(:disabled):hover {
   line-height: 1.5;
 }
 
+.memo-input {
+  min-height: 140px;
+}
+
+/* PC·태블릿: 말풍선과 입력란을 넓고 길게 */
+@media (min-width: 641px) {
+  .memo-pop {
+    width: min(560px, calc(100vw - 48px));
+    padding: 18px 20px 14px;
+  }
+
+  .memo-text,
+  .memo-input {
+    font-size: 0.98rem;
+  }
+
+  .memo-input {
+    min-height: 260px;
+  }
+}
+
 .memo-actions {
   display: flex;
   justify-content: flex-end;
