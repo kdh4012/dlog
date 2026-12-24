@@ -17,11 +17,11 @@ public class StudyCardService {
 
     private final StudyCardRepository repository;
 
-    /** category 가 null 이면 전체를 분류·순서대로 조회 */
+    /** 등록일자 최신순. category 가 null 이면 전체 */
     public List<StudyCardResponse> getAll(StudyCategory category) {
         List<StudyCard> cards = category == null
-                ? repository.findAllByOrderByCategoryAscSortOrderAscIdAsc()
-                : repository.findAllByCategoryOrderBySortOrderAscIdAsc(category);
+                ? repository.findAllByOrderByRegisteredAtDescIdDesc()
+                : repository.findAllByCategoryOrderByRegisteredAtDescIdDesc(category);
         return cards.stream().map(StudyCardResponse::from).toList();
     }
 
@@ -33,10 +33,9 @@ public class StudyCardService {
     public StudyCardResponse create(StudyCardRequest r) {
         StudyCard card = StudyCard.builder()
                 .category(r.category())
-                .types(r.types())
-                .question(r.question())
-                .answer(r.answer())
-                .sortOrder(orderOf(r))
+                .title(r.title())
+                .content(r.content())
+                .registeredAt(r.registeredAt())
                 .build();
         return StudyCardResponse.from(repository.save(card));
     }
@@ -44,17 +43,13 @@ public class StudyCardService {
     @Transactional
     public StudyCardResponse update(Long id, StudyCardRequest r) {
         StudyCard card = findById(id);
-        card.update(r.category(), r.types(), r.question(), r.answer(), orderOf(r));
+        card.update(r.category(), r.title(), r.content(), r.registeredAt());
         return StudyCardResponse.from(card);
     }
 
     @Transactional
     public void delete(Long id) {
         repository.delete(findById(id));
-    }
-
-    private static int orderOf(StudyCardRequest r) {
-        return r.sortOrder() == null ? 0 : r.sortOrder();
     }
 
     private StudyCard findById(Long id) {

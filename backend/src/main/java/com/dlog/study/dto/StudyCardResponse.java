@@ -2,21 +2,17 @@ package com.dlog.study.dto;
 
 import com.dlog.study.StudyCard;
 import com.dlog.study.StudyCategory;
-import com.dlog.study.StudyType;
 
-import java.util.List;
+import java.time.LocalDateTime;
 
-/** @param types 유형 (엔티티가 EnumSet 이라 선언 순서) */
 public record StudyCardResponse(
         Long id,
         StudyCategory category,
-        List<StudyType> types,
-        String question,
-        String answer,
-        int sortOrder
+        String title,
+        String content,
+        LocalDateTime registeredAt
 ) {
     public static StudyCardResponse from(StudyCard c) {
-        return new StudyCardResponse(c.getId(), c.getCategory(), List.copyOf(c.getTypes()), c.getQuestion(), c.getAnswer(),
-                c.getSortOrder());
+        return new StudyCardResponse(c.getId(), c.getCategory(), c.getTitle(), c.getContent(), c.getRegisteredAt());
     }
 }

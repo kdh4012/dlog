@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface StudyCardRepository extends JpaRepository<StudyCard, Long> {
 
-    List<StudyCard> findAllByOrderByCategoryAscSortOrderAscIdAsc();
+    List<StudyCard> findAllByOrderByRegisteredAtDescIdDesc();
 
-    List<StudyCard> findAllByCategoryOrderBySortOrderAscIdAsc(StudyCategory category);
+    List<StudyCard> findAllByCategoryOrderByRegisteredAtDescIdDesc(StudyCategory category);
 }

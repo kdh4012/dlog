@@ -1,19 +1,17 @@
 package com.dlog.study.dto;
 
 import com.dlog.study.StudyCategory;
-import com.dlog.study.StudyType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-import java.util.Set;
+import java.time.LocalDateTime;
 
-/** types 는 기술·업무(KNOWLEDGE) 카드에만 쓰고, 면접 질문이면 무시한다 */
+/** registeredAt 이 없으면 저장 시각으로 등록한다 */
 public record StudyCardRequest(
         @NotNull StudyCategory category,
-        Set<StudyType> types,
-        @NotBlank @Size(max = 500) String question,
-        @NotBlank String answer,
-        Integer sortOrder
+        @NotBlank @Size(max = 500) String title,
+        @NotBlank String content,
+        LocalDateTime registeredAt
 ) {
 }

@@ -1,9 +1,9 @@
 package com.dlog.study;
 
-/** 학습 카드 분류 */
+/** 학습 노트 분류 (선언 순서 = 화면 탭 순서) */
 public enum StudyCategory {
-    /** 면접 예상 질문 (자기소개 포함) */
-    INTERVIEW,
-    /** 기술·업무: 유형(StudyType)으로 다시 나눈다 */
-    KNOWLEDGE
+    /** 정리 (기본 탭) */
+    NOTE,
+    /** 면접 예상 질문 */
+    INTERVIEW
 }

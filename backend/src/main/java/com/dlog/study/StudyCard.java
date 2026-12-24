@@ -2,7 +2,6 @@ package com.dlog.study;
 
 import com.dlog.global.entity.BaseTimeEntity;
 import jakarta.persistence.Column;
-import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -15,10 +14,9 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.util.EnumSet;
-import java.util.Set;
+import java.time.LocalDateTime;
 
-/** 면접 멘트·기술 복습용 질문-답 카드 (관리자 전용) */
+/** 학습 노트 카드: 정리 또는 면접 질문 (관리자 전용) */
 @Getter
 @Entity
 @Table(name = "study_card")
@@ -33,44 +31,26 @@ public class StudyCard extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private StudyCategory category;
 
-    /** 기술·업무 카드의 유형 (여러 개). 면접 질문은 비어 있다 */
-    @Convert(converter = StudyTypesConverter.class)
-    @Column(nullable = false, length = 100)
-    private Set<StudyType> types = EnumSet.noneOf(StudyType.class);
-
     @Column(nullable = false, length = 500)
-    private String question;
+    private String title;
 
-    /** 마크다운 답변 */
+    /** 마크다운 본문 */
     @Column(nullable = false, columnDefinition = "TEXT")
-    private String answer;
+    private String content;
 
-    /** 같은 분류 안에서의 표시 순서 (작을수록 위) */
+    /** 등록일자. 기본은 작성 시각이고 직접 고칠 수 있다. 목록은 이 값의 최신순 */
     @Column(nullable = false)
-    private int sortOrder;
+    private LocalDateTime registeredAt;
 
     @Builder
-    private StudyCard(StudyCategory category, Set<StudyType> types, String question, String answer, int sortOrder) {
-        this.category = category;
-        this.types = typesFor(category, types);
-        this.question = question;
-        this.answer = answer;
-        this.sortOrder = sortOrder;
+    private StudyCard(StudyCategory category, String title, String content, LocalDateTime registeredAt) {
+        update(category, title, content, registeredAt);
     }
 
-    public void update(StudyCategory category, Set<StudyType> types, String question, String answer, int sortOrder) {
+    public void update(StudyCategory category, String title, String content, LocalDateTime registeredAt) {
         this.category = category;
-        this.types = typesFor(category, types);
-        this.question = question;
-        this.answer = answer;
-        this.sortOrder = sortOrder;
-    }
-
-    /** 유형은 기술·업무 카드에만 둔다 */
-    private static Set<StudyType> typesFor(StudyCategory category, Set<StudyType> types) {
-        if (category != StudyCategory.KNOWLEDGE || types == null || types.isEmpty()) {
-            return EnumSet.noneOf(StudyType.class);
-        }
-        return EnumSet.copyOf(types);
+        this.title = title;
+        this.content = content;
+        this.registeredAt = registeredAt == null ? LocalDateTime.now() : registeredAt;
     }
 }

@@ -45,34 +45,25 @@ export interface DiaryRequest {
   content: string
 }
 
-/** 학습 노트 분류 (화면 표시 순서) */
+/** 학습 노트 분류 (화면 탭 순서, 첫 번째가 기본) */
 export const STUDY_CATEGORIES = {
+  NOTE: '정리',
   INTERVIEW: '면접 질문',
-  KNOWLEDGE: '기술·업무',
 } as const
 export type StudyCategory = keyof typeof STUDY_CATEGORIES
-
-/** 기술·업무 카드의 유형 (여러 개 선택, 화면 표시 순서) */
-export const STUDY_TYPES = {
-  WORK: '업무',
-  DOMAIN: '도메인',
-  TECH: '기술 개념',
-  TROUBLE: '문제 해결',
-} as const
-export type StudyType = keyof typeof STUDY_TYPES
-export const STUDY_TYPE_KEYS = Object.keys(STUDY_TYPES) as StudyType[]
 
 export interface StudyCard {
   id: number
   category: StudyCategory
-  /** 기술·업무 카드만. 면접 질문은 빈 배열 */
-  types: StudyType[]
-  question: string
-  answer: string
-  sortOrder: number
+  title: string
+  /** 마크다운 본문 */
+  content: string
+  /** 등록일자 (yyyy-MM-ddTHH:mm:ss). 목록은 최신순 */
+  registeredAt: string
 }
 
-export type StudyCardRequest = Omit<StudyCard, 'id'>
+/** registeredAt 이 null 이면 서버가 저장 시각으로 채운다 */
+export type StudyCardRequest = Omit<StudyCard, 'id' | 'registeredAt'> & { registeredAt: string | null }
 
 export const ASSET_TYPES = {
   STOCK: '주식',

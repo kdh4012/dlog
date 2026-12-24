@@ -1,18 +1,20 @@
-import { useCallback, useMemo, useState } from 'react'
-import { Link } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { studyApi } from '../api'
-import { STUDY_CATEGORIES, STUDY_TYPE_KEYS, STUDY_TYPES, type StudyCard, type StudyCategory, type StudyType } from '../api/types'
+import { STUDY_CATEGORIES, type StudyCard, type StudyCategory } from '../api/types'
 import Markdown from '../components/Markdown'
 import { ErrorMessage, Loading } from '../components/Status'
 import { useAsync } from '../utils/useAsync'
 
-type Filter = StudyCategory | 'ALL'
-
 const CATEGORY_KEYS = Object.keys(STUDY_CATEGORIES) as StudyCategory[]
-// 서버는 분류 이름(문자열) 순으로 주므로, 화면에서는 탭 순서대로 다시 정렬한다
-const CATEGORY_RANK = new Map(CATEGORY_KEYS.map((k, i) => [k, i]))
-const byCategoryThenOrder = (a: StudyCard, b: StudyCard) =>
-  (CATEGORY_RANK.get(a.category) ?? 0) - (CATEGORY_RANK.get(b.category) ?? 0) || a.sortOrder - b.sortOrder || a.id - b.id
+
+const isCategory = (v: string | null): v is StudyCategory => v != null && v in STUDY_CATEGORIES
+
+/** 등록일자 최신순 (서버도 같은 순서로 주지만, 탭 전환 시에도 확실히 맞춘다) */
+const byRecent = (a: StudyCard, b: StudyCard) => b.registeredAt.localeCompare(a.registeredAt) || b.id - a.id
+
+/** 2026-12-24T14:05:00 → 2026.12.24 */
+const formatDate = (iso: string) => iso.slice(0, 10).replaceAll('-', '.')
 
 /** Fisher-Yates 셔플: 원본 배열은 건드리지 않는다 */
 function shuffled<T>(items: T[]): T[] {
@@ -24,51 +26,40 @@ function shuffled<T>(items: T[]): T[] {
   return copy
 }
 
-/** 카드 아래 작은 설명: 면접 질문 / 기술·업무 · 업무, 도메인 */
-const cardLabel = (c: StudyCard) =>
-  c.category === 'KNOWLEDGE' && c.types.length > 0
-    ? `${STUDY_CATEGORIES[c.category]} · ${c.types.map((t) => STUDY_TYPES[t]).join(', ')}`
-    : STUDY_CATEGORIES[c.category]
-
 export default function StudyPage() {
   const { data, error, loading, reload } = useAsync(() => studyApi.list(), [])
-  const [filter, setFilter] = useState<Filter>('ALL')
-  // 기술·업무 탭의 유형 필터 (여러 개 선택, 비어 있으면 전체). 고른 유형 중 하나라도 있으면 보여준다
-  const [typeFilter, setTypeFilter] = useState<Set<StudyType>>(new Set())
-  // 답을 펼친 카드
+  const [search, setSearch] = useSearchParams()
+  // 탭은 주소(?category=)에 두어 수정 후 돌아와도 같은 탭이 열린다. 기본은 정리
+  const param = search.get('category')
+  const filter: StudyCategory = isCategory(param) ? param : 'NOTE'
+  // 펼친 카드
   const [opened, setOpened] = useState<Set<number>>(new Set())
   // 섞기를 누르면 id 순서를 기억해 두고 그 순서대로 보여 준다
   const [shuffleOrder, setShuffleOrder] = useState<number[] | null>(null)
 
-  const matches = useCallback(
-    (c: StudyCard) =>
-      (filter === 'ALL' || c.category === filter) &&
-      (filter !== 'KNOWLEDGE' || typeFilter.size === 0 || c.types.some((t) => typeFilter.has(t))),
-    [filter, typeFilter],
-  )
-
   const cards = useMemo(() => {
-    let list = (data ?? []).filter(matches).sort(byCategoryThenOrder)
+    let list = (data ?? []).filter((c) => c.category === filter).sort(byRecent)
     if (shuffleOrder) {
       const rank = new Map(shuffleOrder.map((id, i) => [id, i]))
       list = [...list].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
     }
     return list
-  }, [data, matches, shuffleOrder])
+  }, [data, filter, shuffleOrder])
 
-  const countOf = (f: Filter) => (data ?? []).filter((c) => f === 'ALL' || c.category === f).length
+  const countOf = (c: StudyCategory) => (data ?? []).filter((card) => card.category === c).length
 
-  const toggle = <T,>(set: Set<T>, value: T) => {
-    const next = new Set(set)
-    if (next.has(value)) next.delete(value)
-    else next.add(value)
-    return next
-  }
+  const toggle = (id: number) =>
+    setOpened((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
 
-  const changeFilter = (f: Filter) => {
-    setFilter(f)
-    setTypeFilter(new Set())
+  const changeFilter = (c: StudyCategory) => {
+    setSearch({ category: c }, { replace: true })
     setOpened(new Set())
+    setShuffleOrder(null)
   }
 
   const handleShuffle = () => {
@@ -89,13 +80,13 @@ export default function StudyPage() {
         <div className="head-actions">
           {shuffleOrder && (
             <button type="button" className="link" onClick={() => setShuffleOrder(null)}>
-              원래 순서
+              최신순
             </button>
           )}
           <button type="button" className="secondary" onClick={handleShuffle}>
             섞기
           </button>
-          <Link to="/study/new" className="button">
+          <Link to={`/study/new?category=${filter}`} className="button">
             카드 추가
           </Link>
         </div>
@@ -103,29 +94,13 @@ export default function StudyPage() {
 
       <div className="study-bar">
         <div className="seg" role="group" aria-label="분류">
-          {(['ALL', ...CATEGORY_KEYS] as Filter[]).map((f) => (
-            <button key={f} type="button" className={filter === f ? 'on' : ''} aria-pressed={filter === f} onClick={() => changeFilter(f)}>
-              {f === 'ALL' ? '전체' : STUDY_CATEGORIES[f]} <span className="seg-count">{countOf(f)}</span>
+          {CATEGORY_KEYS.map((c) => (
+            <button key={c} type="button" className={filter === c ? 'on' : ''} aria-pressed={filter === c} onClick={() => changeFilter(c)}>
+              {STUDY_CATEGORIES[c]} <span className="seg-count">{countOf(c)}</span>
             </button>
           ))}
         </div>
       </div>
-
-      {filter === 'KNOWLEDGE' && (
-        <div className="study-types" role="group" aria-label="유형 (여러 개 선택)">
-          {STUDY_TYPE_KEYS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              className={`chip${typeFilter.has(t) ? ' on' : ''}`}
-              aria-pressed={typeFilter.has(t)}
-              onClick={() => setTypeFilter((prev) => toggle(prev, t))}
-            >
-              {STUDY_TYPES[t]}
-            </button>
-          ))}
-        </div>
-      )}
 
       {loading && <Loading />}
       {error && <ErrorMessage error={error} />}
@@ -135,16 +110,16 @@ export default function StudyPage() {
           const open = opened.has(c.id)
           return (
             <li key={c.id} className={open ? 'open' : undefined}>
-              <button type="button" className="study-q" onClick={() => setOpened((prev) => toggle(prev, c.id))} aria-expanded={open}>
+              <button type="button" className="study-q" onClick={() => toggle(c.id)} aria-expanded={open}>
                 <span className="study-q-text">
-                  <span className="study-q-title">{c.question}</span>
-                  <span className="study-q-label">{cardLabel(c)}</span>
+                  <span className="study-q-title">{c.title}</span>
+                  <span className="study-q-label">{formatDate(c.registeredAt)}</span>
                 </span>
                 <span className="study-chevron" aria-hidden="true" />
               </button>
               {open && (
                 <div className="study-a">
-                  <Markdown>{c.answer}</Markdown>
+                  <Markdown>{c.content}</Markdown>
                   <div className="study-a-actions">
                     <Link to={`/study/${c.id}/edit`}>수정</Link>
                     <button type="button" className="link danger" onClick={() => handleDelete(c.id)}>

@@ -9,6 +9,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -25,14 +28,10 @@ class StudyCardApiTest {
     @Autowired
     MockMvc mvc;
 
-    private Integer create(String category, String question, int sortOrder) throws Exception {
-        return create(category, "[]", question, sortOrder);
-    }
-
-    private Integer create(String category, String typesJson, String question, int sortOrder) throws Exception {
+    private Integer create(String category, String title, String registeredAtJson) throws Exception {
         String body = mvc.perform(post("/api/study-cards").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"category":"%s","types":%s,"question":"%s","answer":"**답**","sortOrder":%d}"""
-                        .formatted(category, typesJson, question, sortOrder)))
+                        {"category":"%s","title":"%s","content":"**내용**","registeredAt":%s}"""
+                        .formatted(category, title, registeredAtJson)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.id");
@@ -40,58 +39,45 @@ class StudyCardApiTest {
 
     @Test
     void 생성_수정_삭제() throws Exception {
-        // 유형은 선언 순서(WORK, DOMAIN, TECH, TROUBLE)로 돌려준다
-        Integer id = create("KNOWLEDGE", "[\"TECH\",\"WORK\"]", "낙관적 락이란?", 5);
+        // 등록일자를 안 보내면 지금 시각으로 채운다
+        Integer id = create("NOTE", "낙관적 락이란?", "null");
         mvc.perform(get("/api/study-cards/" + id))
-                .andExpect(jsonPath("$.types[0]").value("WORK"))
-                .andExpect(jsonPath("$.types[1]").value("TECH"));
-
-        // 면접 질문으로 옮기면 유형은 비운다
+                .andExpect(jsonPath("$.category").value("NOTE"))
+                .andExpect(jsonPath("$.registeredAt").isNotEmpty());
 
         mvc.perform(put("/api/study-cards/" + id).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"category":"INTERVIEW","types":["TECH"],"question":"수정된 질문","answer":"수정된 답","sortOrder":1}"""))
+                        {"category":"INTERVIEW","title":"수정된 제목","content":"수정된 내용","registeredAt":"2025-03-01T09:30:00"}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.category").value("INTERVIEW"))
-                .andExpect(jsonPath("$.types.length()").value(0))
-                .andExpect(jsonPath("$.question").value("수정된 질문"))
-                .andExpect(jsonPath("$.sortOrder").value(1));
-
-
-        mvc.perform(get("/api/study-cards/" + id))
-                .andExpect(jsonPath("$.answer").value("수정된 답"));
+                .andExpect(jsonPath("$.title").value("수정된 제목"))
+                .andExpect(jsonPath("$.content").value("수정된 내용"))
+                .andExpect(jsonPath("$.registeredAt").value("2025-03-01T09:30:00"));
 
         mvc.perform(delete("/api/study-cards/" + id)).andExpect(status().isNoContent());
         mvc.perform(get("/api/study-cards/" + id)).andExpect(status().isNotFound());
     }
 
     @Test
-    void 분류별_조회는_순서대로() throws Exception {
-        Integer second = create("KNOWLEDGE", "두번째", 20);
-        Integer first = create("KNOWLEDGE", "첫번째", 10);
+    void 분류별_조회는_등록일자_최신순() throws Exception {
+        Integer old = create("NOTE", "예전 글", "\"2024-01-01T00:00:00\"");
+        Integer recent = create("NOTE", "최근 글", "\"2026-01-01T00:00:00\"");
+        Integer interview = create("INTERVIEW", "면접 글", "null");
 
-        String body = mvc.perform(get("/api/study-cards").param("category", "KNOWLEDGE"))
+        String body = mvc.perform(get("/api/study-cards").param("category", "NOTE"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        java.util.List<Integer> ids = JsonPath.read(body, "$[*].id");
-        java.util.List<String> categories = JsonPath.read(body, "$[*].category");
+        List<Integer> ids = JsonPath.read(body, "$[*].id");
+        List<String> categories = JsonPath.read(body, "$[*].category");
 
-        org.assertj.core.api.Assertions.assertThat(categories).containsOnly("KNOWLEDGE");
-        org.assertj.core.api.Assertions.assertThat(ids.indexOf(first)).isLessThan(ids.indexOf(second));
-
-        mvc.perform(delete("/api/study-cards/" + first));
-        mvc.perform(delete("/api/study-cards/" + second));
+        assertThat(categories).containsOnly("NOTE");
+        assertThat(ids).doesNotContain(interview);
+        assertThat(ids.indexOf(recent)).isLessThan(ids.indexOf(old));
     }
 
-
     @Test
-    void 필수값_누락과_잘못된_분류는_400() throws Exception {
-        mvc.perform(post("/api/study-cards").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"category\":\"KNOWLEDGE\",\"question\":\"\",\"answer\":\"a\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/api/study-cards").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"category\":\"KNOWLEDGE\",\"types\":[\"NOPE\"],\"question\":\"q\",\"answer\":\"a\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(get("/api/study-cards").param("category", "NOPE"))
+    void 제목이_비면_400() throws Exception {
+        mvc.perform(post("/api/study-cards").contentType(MediaType.APPLICATION_JSON).content("""
+                        {"category":"NOTE","title":"","content":"x"}"""))
                 .andExpect(status().isBadRequest());
     }
 }
