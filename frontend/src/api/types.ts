@@ -52,9 +52,18 @@ export const STUDY_CATEGORIES = {
 } as const
 export type StudyCategory = keyof typeof STUDY_CATEGORIES
 
+/** 면접 질문의 구분 (화면 탭 순서, 첫 번째가 기본) */
+export const INTERVIEW_STAGES = {
+  TECH: '기술면접',
+  FINAL: '최종면접',
+} as const
+export type InterviewStage = keyof typeof INTERVIEW_STAGES
+
 export interface StudyCard {
   id: number
   category: StudyCategory
+  /** 면접 질문의 구분. 정리 카드는 null */
+  stage: InterviewStage | null
   title: string
   /** 마크다운 본문 */
   content: string

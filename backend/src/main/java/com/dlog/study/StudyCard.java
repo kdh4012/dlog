@@ -31,6 +31,11 @@ public class StudyCard extends BaseTimeEntity {
     @Column(nullable = false, length = 20)
     private StudyCategory category;
 
+    /** 면접 질문의 구분. 정리 카드는 null */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private InterviewStage stage;
+
     @Column(nullable = false, length = 500)
     private String title;
 
@@ -43,14 +48,23 @@ public class StudyCard extends BaseTimeEntity {
     private LocalDateTime registeredAt;
 
     @Builder
-    private StudyCard(StudyCategory category, String title, String content, LocalDateTime registeredAt) {
-        update(category, title, content, registeredAt);
+    private StudyCard(StudyCategory category, InterviewStage stage, String title, String content, LocalDateTime registeredAt) {
+        update(category, stage, title, content, registeredAt);
     }
 
-    public void update(StudyCategory category, String title, String content, LocalDateTime registeredAt) {
+    public void update(StudyCategory category, InterviewStage stage, String title, String content, LocalDateTime registeredAt) {
         this.category = category;
+        this.stage = stageFor(category, stage);
         this.title = title;
         this.content = content;
         this.registeredAt = registeredAt == null ? LocalDateTime.now() : registeredAt;
+    }
+
+    /** 구분은 면접 질문에만 두고, 없으면 기술면접 */
+    private static InterviewStage stageFor(StudyCategory category, InterviewStage stage) {
+        if (category != StudyCategory.INTERVIEW) {
+            return null;
+        }
+        return stage == null ? InterviewStage.TECH : stage;
     }
 }

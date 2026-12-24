@@ -1,14 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { studyApi } from '../api'
-import { STUDY_CATEGORIES, type StudyCard, type StudyCategory } from '../api/types'
+import { INTERVIEW_STAGES, STUDY_CATEGORIES, type InterviewStage, type StudyCard, type StudyCategory } from '../api/types'
 import Markdown from '../components/Markdown'
 import { ErrorMessage, Loading } from '../components/Status'
 import { useAsync } from '../utils/useAsync'
 
 const CATEGORY_KEYS = Object.keys(STUDY_CATEGORIES) as StudyCategory[]
 
+const STAGE_KEYS = Object.keys(INTERVIEW_STAGES) as InterviewStage[]
+
 const isCategory = (v: string | null): v is StudyCategory => v != null && v in STUDY_CATEGORIES
+const isStage = (v: string | null): v is InterviewStage => v != null && v in INTERVIEW_STAGES
 
 /** 등록일자 최신순 (서버도 같은 순서로 주지만, 탭 전환 시에도 확실히 맞춘다) */
 const byRecent = (a: StudyCard, b: StudyCard) => b.registeredAt.localeCompare(a.registeredAt) || b.id - a.id
@@ -32,21 +35,29 @@ export default function StudyPage() {
   // 탭은 주소(?category=)에 두어 수정 후 돌아와도 같은 탭이 열린다. 기본은 정리
   const param = search.get('category')
   const filter: StudyCategory = isCategory(param) ? param : 'NOTE'
+  // 면접 질문 탭 안의 구분 (?stage=). 기본은 기술면접
+  const stageParam = search.get('stage')
+  const stage: InterviewStage = isStage(stageParam) ? stageParam : 'TECH'
   // 펼친 카드
   const [opened, setOpened] = useState<Set<number>>(new Set())
   // 섞기를 누르면 id 순서를 기억해 두고 그 순서대로 보여 준다
   const [shuffleOrder, setShuffleOrder] = useState<number[] | null>(null)
 
   const cards = useMemo(() => {
-    let list = (data ?? []).filter((c) => c.category === filter).sort(byRecent)
+    // 면접 질문은 구분(기술/최종)까지 맞는 카드만
+    let list = (data ?? [])
+      .filter((c) => c.category === filter && (filter !== 'INTERVIEW' || (c.stage ?? 'TECH') === stage))
+      .sort(byRecent)
     if (shuffleOrder) {
       const rank = new Map(shuffleOrder.map((id, i) => [id, i]))
       list = [...list].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
     }
     return list
-  }, [data, filter, shuffleOrder])
+  }, [data, filter, stage, shuffleOrder])
 
   const countOf = (c: StudyCategory) => (data ?? []).filter((card) => card.category === c).length
+  const stageCount = (st: InterviewStage) =>
+    (data ?? []).filter((card) => card.category === 'INTERVIEW' && (card.stage ?? 'TECH') === st).length
 
   const toggle = (id: number) =>
     setOpened((prev) => {
@@ -57,7 +68,13 @@ export default function StudyPage() {
     })
 
   const changeFilter = (c: StudyCategory) => {
-    setSearch({ category: c }, { replace: true })
+    setSearch(c === 'INTERVIEW' ? { category: c, stage } : { category: c }, { replace: true })
+    setOpened(new Set())
+    setShuffleOrder(null)
+  }
+
+  const changeStage = (st: InterviewStage) => {
+    setSearch({ category: 'INTERVIEW', stage: st }, { replace: true })
     setOpened(new Set())
     setShuffleOrder(null)
   }
@@ -86,7 +103,7 @@ export default function StudyPage() {
           <button type="button" className="secondary" onClick={handleShuffle}>
             섞기
           </button>
-          <Link to={`/study/new?category=${filter}`} className="button">
+          <Link to={filter === 'INTERVIEW' ? `/study/new?category=INTERVIEW&stage=${stage}` : '/study/new?category=NOTE'} className="button">
             카드 추가
           </Link>
         </div>
@@ -101,6 +118,16 @@ export default function StudyPage() {
           ))}
         </div>
       </div>
+
+      {filter === 'INTERVIEW' && (
+        <div className="study-stages" role="group" aria-label="면접 구분">
+          {STAGE_KEYS.map((st) => (
+            <button key={st} type="button" className={`stage-tab${stage === st ? ' on' : ''}`} aria-pressed={stage === st} onClick={() => changeStage(st)}>
+              {INTERVIEW_STAGES[st]} <span className="seg-count">{stageCount(st)}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading && <Loading />}
       {error && <ErrorMessage error={error} />}

@@ -1554,6 +1554,33 @@ button.study-q:not(:disabled):hover {
   font-size: 0.85rem;
 }
 
+/* 면접 질문 안의 구분 탭 (기술면접 / 최종면접): 밑줄 탭으로 위 분류 탭과 구분 */
+.study-stages {
+  display: flex;
+  gap: 18px;
+  margin: 14px 0 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+button.stage-tab,
+button.stage-tab:not(:disabled):hover {
+  margin-bottom: -1px;
+  padding: 8px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+button.stage-tab.on,
+button.stage-tab.on:not(:disabled):hover {
+  border-bottom-color: var(--fg);
+  color: var(--fg);
+}
+
 /* ---------- 홈: 연도별 목표 ---------- */
 .goal-board {
   margin-top: 20px;

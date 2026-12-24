@@ -33,6 +33,7 @@ public class StudyCardService {
     public StudyCardResponse create(StudyCardRequest r) {
         StudyCard card = StudyCard.builder()
                 .category(r.category())
+                .stage(r.stage())
                 .title(r.title())
                 .content(r.content())
                 .registeredAt(r.registeredAt())
@@ -43,7 +44,7 @@ public class StudyCardService {
     @Transactional
     public StudyCardResponse update(Long id, StudyCardRequest r) {
         StudyCard card = findById(id);
-        card.update(r.category(), r.title(), r.content(), r.registeredAt());
+        card.update(r.category(), r.stage(), r.title(), r.content(), r.registeredAt());
         return StudyCardResponse.from(card);
     }
 

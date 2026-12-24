@@ -75,6 +75,21 @@ class StudyCardApiTest {
     }
 
     @Test
+    void 면접_질문은_구분이_없으면_기술면접_정리는_구분을_비운다() throws Exception {
+        Integer interview = create("INTERVIEW", "기본 구분", "null");
+        mvc.perform(get("/api/study-cards/" + interview)).andExpect(jsonPath("$.stage").value("TECH"));
+
+        mvc.perform(put("/api/study-cards/" + interview).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"category":"INTERVIEW","stage":"FINAL","title":"최종","content":"x"}"""))
+                .andExpect(jsonPath("$.stage").value("FINAL"));
+
+        // 정리로 옮기면 구분은 비운다
+        mvc.perform(put("/api/study-cards/" + interview).contentType(MediaType.APPLICATION_JSON).content("""
+                        {"category":"NOTE","stage":"FINAL","title":"정리","content":"x"}"""))
+                .andExpect(jsonPath("$.stage").doesNotExist());
+    }
+
+    @Test
     void 제목이_비면_400() throws Exception {
         mvc.perform(post("/api/study-cards").contentType(MediaType.APPLICATION_JSON).content("""
                         {"category":"NOTE","title":"","content":"x"}"""))

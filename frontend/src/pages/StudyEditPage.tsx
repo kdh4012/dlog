@@ -2,10 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { studyApi } from '../api'
 import { ApiError } from '../api/client'
-import { STUDY_CATEGORIES, type StudyCategory } from '../api/types'
+import { INTERVIEW_STAGES, STUDY_CATEGORIES, type InterviewStage, type StudyCategory } from '../api/types'
 
 interface Form {
   category: StudyCategory
+  /** 면접 질문일 때만 의미가 있다 */
+  stage: InterviewStage
   title: string
   content: string
   /** datetime-local 입력값 (yyyy-MM-ddTHH:mm) */
@@ -20,16 +22,24 @@ const nowLocal = () => {
 }
 
 const isCategory = (v: string | null): v is StudyCategory => v != null && v in STUDY_CATEGORIES
+const isStage = (v: string | null): v is InterviewStage => v != null && v in INTERVIEW_STAGES
 
 export default function StudyEditPage() {
   const params = useParams()
   const id = params.id ? Number(params.id) : null
   const [search] = useSearchParams()
   const navigate = useNavigate()
-  // 새 카드는 목록에서 보고 있던 탭의 분류로 시작한다 (?category=...)
+  // 새 카드는 목록에서 보고 있던 탭의 분류·구분으로 시작한다 (?category=...&stage=...)
   const [form, setForm] = useState<Form>(() => {
     const c = search.get('category')
-    return { category: isCategory(c) ? c : 'NOTE', title: '', content: '', registeredAt: nowLocal() }
+    const st = search.get('stage')
+    return {
+      category: isCategory(c) ? c : 'NOTE',
+      stage: isStage(st) ? st : 'TECH',
+      title: '',
+      content: '',
+      registeredAt: nowLocal(),
+    }
   })
   const [error, setError] = useState('')
 
@@ -37,7 +47,15 @@ export default function StudyEditPage() {
     if (id == null) return
     studyApi
       .get(id)
-      .then((c) => setForm({ category: c.category, title: c.title, content: c.content, registeredAt: c.registeredAt.slice(0, 16) }))
+      .then((c) =>
+        setForm({
+          category: c.category,
+          stage: c.stage ?? 'TECH',
+          title: c.title,
+          content: c.content,
+          registeredAt: c.registeredAt.slice(0, 16),
+        }),
+      )
       .catch((e: Error) => setError(e.message))
   }, [id])
 
@@ -46,11 +64,17 @@ export default function StudyEditPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     // 초 단위는 :00 으로 맞춰 보낸다. 비워 두면 서버가 저장 시각으로 채운다
-    const body = { ...form, registeredAt: form.registeredAt ? `${form.registeredAt}:00` : null }
+    const body = {
+      ...form,
+      stage: form.category === 'INTERVIEW' ? form.stage : null,
+      registeredAt: form.registeredAt ? `${form.registeredAt}:00` : null,
+    }
     try {
       if (id == null) await studyApi.create(body)
       else await studyApi.update(id, body)
-      navigate(`/study?category=${form.category}`, { replace: true })
+      navigate(form.category === 'INTERVIEW' ? `/study?category=INTERVIEW&stage=${form.stage}` : '/study?category=NOTE', {
+        replace: true,
+      })
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : String(err))
     }
@@ -70,6 +94,18 @@ export default function StudyEditPage() {
             ))}
           </select>
         </label>
+        {form.category === 'INTERVIEW' && (
+          <label>
+            면접 구분
+            <select value={form.stage} onChange={(e) => set('stage', e.target.value as InterviewStage)}>
+              {(Object.keys(INTERVIEW_STAGES) as InterviewStage[]).map((k) => (
+                <option key={k} value={k}>
+                  {INTERVIEW_STAGES[k]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label>
           등록일자
           <input type="datetime-local" value={form.registeredAt} onChange={(e) => set('registeredAt', e.target.value)} />
