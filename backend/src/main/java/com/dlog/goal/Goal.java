@@ -32,6 +32,10 @@ public class Goal extends BaseTimeEntity {
     @Column(name = "goal_year", nullable = false)
     private int year;
 
+    /** 목표 월 (1~12). null 이면 연간 목표. 등록 후 바꾸지 않는다 */
+    @Column(name = "goal_month")
+    private Integer month;
+
     @Column(nullable = false, length = 200)
     private String title;
 
@@ -48,8 +52,9 @@ public class Goal extends BaseTimeEntity {
     @OrderBy("sortOrder ASC, id ASC")
     private List<GoalTodo> todos = new ArrayList<>();
 
-    public Goal(int year, String title, int sortOrder) {
+    public Goal(int year, Integer month, String title, int sortOrder) {
         this.year = year;
+        this.month = month;
         this.title = title;
         this.sortOrder = sortOrder;
     }

@@ -5,8 +5,11 @@ import com.dlog.goal.GoalTodo;
 
 import java.util.List;
 
-/** @param todos 세부 할 일 (정한 순서대로) */
-public record GoalResponse(Long id, int year, String title, boolean done, List<Todo> todos) {
+/**
+ * @param month 목표 월. 연간 목표면 null
+ * @param todos 세부 할 일 (정한 순서대로)
+ */
+public record GoalResponse(Long id, int year, Integer month, String title, boolean done, List<Todo> todos) {
 
     public record Todo(Long id, String title, boolean done) {
         static Todo from(GoalTodo t) {
@@ -15,6 +18,6 @@ public record GoalResponse(Long id, int year, String title, boolean done, List<T
     }
 
     public static GoalResponse from(Goal g) {
-        return new GoalResponse(g.getId(), g.getYear(), g.getTitle(), g.isDone(), g.getTodos().stream().map(Todo::from).toList());
+        return new GoalResponse(g.getId(), g.getYear(), g.getMonth(), g.getTitle(), g.isDone(), g.getTodos().stream().map(Todo::from).toList());
     }
 }

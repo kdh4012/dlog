@@ -5,8 +5,19 @@ import type { Goal, GoalTodo } from '../api/types'
 import { useAsync } from '../utils/useAsync'
 import { ErrorMessage, Loading } from './Status'
 
-/** 올해 (한국 시간) */
-const thisYear = () => Number(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric' }).format(new Date()))
+/** 오늘의 연·월 (한국 시간) */
+const nowYearMonth = () => {
+  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit' })
+    .format(new Date())
+    .split('-')
+  return { year: Number(y), month: Number(m) }
+}
+
+/** 연·월에 delta 개월을 더한다 */
+const addMonths = (year: number, month: number, delta: number) => {
+  const index = year * 12 + (month - 1) + delta
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 }
+}
 
 const errorText = (err: unknown) => (err instanceof ApiError ? err.detail : String(err))
 
@@ -249,20 +260,41 @@ function GoalRow(p: RowProps) {
   )
 }
 
-/** 홈 화면의 연도별 목표 목록. 연도를 넘겨 지난 목표도 본다 (내년까지) */
-export default function GoalBoard() {
-  const current = thisYear()
-  const [year, setYear] = useState(current)
-  const goals = useAsync(() => goalApi.list(year), [year])
+/**
+ * 홈 화면의 목표 목록.
+ * - 기본: 연간 목표. 연도를 넘겨 지난 목표도 본다 (내년까지)
+ * - monthly: 그 달의 목표. 달을 넘겨 본다 (다음 달까지)
+ */
+export default function GoalBoard({ monthly = false }: { monthly?: boolean }) {
+  const now = nowYearMonth()
+  const [period, setPeriod] = useState(now)
+  const { year } = period
+  // 연간 목표면 월을 보내지 않는다
+  const month = monthly ? period.month : undefined
+  const periodKey = `${year}-${month ?? ''}`
+  const goals = useAsync(() => goalApi.list(year, month), [year, month])
   // 달성 체크·순서 변경을 서버 응답 전에 먼저 보여주기 위한 목록. null 이면 조회 결과 그대로
-  const [local, setLocal] = useState<{ year: number; items: Goal[] } | null>(null)
+  const [local, setLocal] = useState<{ key: string; items: Goal[] } | null>(null)
   const [dragId, setDragId] = useState<number | null>(null)
   const [overId, setOverId] = useState<number | null>(null)
   const [draft, setDraft] = useState('')
   const [error, setError] = useState('')
 
-  const list = local?.year === year ? local.items : (goals.data ?? [])
+  const list = local?.key === periodKey ? local.items : (goals.data ?? [])
   const doneCount = list.filter((g) => g.done).length
+  const setItems = (items: Goal[]) => setLocal({ key: periodKey, items })
+
+  const isCurrent = monthly ? year === now.year && period.month === now.month : year === now.year
+  // 앞으로는 연간은 내년, 월간은 다음 달까지만
+  const canNext = monthly ? year * 12 + period.month < now.year * 12 + now.month + 1 : year <= now.year
+  const shift = (delta: number) => {
+    setLocal(null)
+    setPeriod(monthly ? addMonths(year, period.month, delta) : { year: year + delta, month: period.month })
+  }
+  const goCurrent = () => {
+    setLocal(null)
+    setPeriod(now)
+  }
 
   const reload = () => {
     setLocal(null)
@@ -274,7 +306,7 @@ export default function GoalBoard() {
     const title = draft.trim()
     if (!title) return
     try {
-      await goalApi.create(year, title)
+      await goalApi.create(year, title, month)
       setDraft('')
       setError('')
       reload()
@@ -284,7 +316,7 @@ export default function GoalBoard() {
   }
 
   const toggleDone = async (goal: Goal) => {
-    setLocal({ year, items: list.map((g) => (g.id === goal.id ? { ...g, done: !g.done } : g)) })
+    setItems(list.map((g) => (g.id === goal.id ? { ...g, done: !g.done } : g)))
     try {
       await goalApi.setDone(goal.id, !goal.done)
     } catch (err) {
@@ -295,15 +327,15 @@ export default function GoalBoard() {
 
   /** 새 순서를 바로 보여주고 저장. 실패하면 서버 목록으로 되돌린다 */
   const saveOrder = async (next: Goal[]) => {
-    setLocal({ year, items: next })
+    setItems(next)
     try {
-      setLocal({
-        year,
-        items: await goalApi.reorder(
+      setItems(
+        await goalApi.reorder(
           year,
           next.map((g) => g.id),
+          month,
         ),
-      })
+      )
     } catch (err) {
       setError(errorText(err))
       reload()
@@ -332,25 +364,26 @@ export default function GoalBoard() {
     void saveOrder(next)
   }
 
-  const changeYear = (next: number) => {
-    setLocal(null)
-    setYear(next)
-  }
-
   return (
-    <section className="goal-board">
+    <section className={`goal-board${monthly ? ' monthly' : ''}`}>
       <div className="goal-head">
-        <h2>{year}년 목표</h2>
+        <h2>{monthly ? `${year}년 ${period.month}월 목표` : `${year}년 목표`}</h2>
         <div className="goal-year-nav">
-          <button type="button" className="secondary" onClick={() => changeYear(year - 1)} aria-label="이전 해">
+          <button type="button" className="secondary" onClick={() => shift(-1)} aria-label={monthly ? '이전 달' : '이전 해'}>
             ‹
           </button>
-          {year !== current && (
-            <button type="button" className="link" onClick={() => changeYear(current)}>
-              올해
+          {!isCurrent && (
+            <button type="button" className="link" onClick={goCurrent}>
+              {monthly ? '이번 달' : '올해'}
             </button>
           )}
-          <button type="button" className="secondary" onClick={() => changeYear(year + 1)} disabled={year > current} aria-label="다음 해">
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => shift(1)}
+            disabled={!canNext}
+            aria-label={monthly ? '다음 달' : '다음 해'}
+          >
             ›
           </button>
         </div>
@@ -383,7 +416,7 @@ export default function GoalBoard() {
             onToggleDone={() => toggleDone(g)}
             onMove={(d) => move(i, d)}
             onChanged={reload}
-            onGoalUpdated={(updated) => setLocal({ year, items: list.map((x) => (x.id === updated.id ? updated : x)) })}
+            onGoalUpdated={(updated) => setItems(list.map((x) => (x.id === updated.id ? updated : x)))}
             onDragStart={() => setDragId(g.id)}
             onDragOver={(e) => {
               if (dragId === null) return
@@ -404,7 +437,7 @@ export default function GoalBoard() {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="새 목표 입력 후 Enter"
+          placeholder={monthly ? '이번 달 목표 입력 후 Enter' : '새 목표 입력 후 Enter'}
           maxLength={200}
           aria-label="새 목표"
         />

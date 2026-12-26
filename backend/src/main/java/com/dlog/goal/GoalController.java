@@ -6,6 +6,8 @@ import com.dlog.goal.dto.GoalRequest;
 import com.dlog.goal.dto.GoalResponse;
 import com.dlog.goal.dto.GoalTodoRequest;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -30,10 +32,11 @@ public class GoalController {
 
     private final GoalService goalService;
 
-    /** year 생략 시 올해 */
+    /** year 생략 시 올해. month 가 없으면 연간 목표, 있으면 그 달의 목표 */
     @GetMapping
-    public List<GoalResponse> getAll(@RequestParam(required = false) Integer year) {
-        return goalService.getAll(year != null ? year : GoalService.thisYear());
+    public List<GoalResponse> getAll(@RequestParam(required = false) Integer year,
+                                     @RequestParam(required = false) @Min(1) @Max(12) Integer month) {
+        return goalService.getAll(year != null ? year : GoalService.thisYear(), month);
     }
 
     @PostMapping
@@ -45,7 +48,7 @@ public class GoalController {
     /** 순서 변경: 그 해 목표 id 전체를 순서대로 */
     @PutMapping("/order")
     public List<GoalResponse> reorder(@Valid @RequestBody GoalOrderRequest request) {
-        return goalService.reorder(request.year(), request.ids());
+        return goalService.reorder(request.year(), request.month(), request.ids());
     }
 
     @PutMapping("/{id}")

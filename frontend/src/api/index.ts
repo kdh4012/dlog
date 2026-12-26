@@ -35,12 +35,13 @@ export const resolutionApi = {
 }
 
 export const goalApi = {
-  list: (year: number) => http.get<Goal[]>(`/goals?year=${year}`),
-  create: (year: number, title: string) => http.post<Goal>('/goals', { year, title }),
+  /** month 가 없으면 연간 목표, 있으면 그 달의 목표 */
+  list: (year: number, month?: number) => http.get<Goal[]>(`/goals?year=${year}${month ? `&month=${month}` : ''}`),
+  create: (year: number, title: string, month?: number) => http.post<Goal>('/goals', { year, month, title }),
   update: (id: number, title: string) => http.put<Goal>(`/goals/${id}`, { title }),
   setDone: (id: number, done: boolean) => http.patch<Goal>(`/goals/${id}/done`, { done }),
-  /** 그 해 목표 id 전체를 보여줄 순서대로 */
-  reorder: (year: number, ids: number[]) => http.put<Goal[]>('/goals/order', { year, ids }),
+  /** 그 해(month 가 있으면 그 달) 목표 id 전체를 보여줄 순서대로 */
+  reorder: (year: number, ids: number[], month?: number) => http.put<Goal[]>('/goals/order', { year, month, ids }),
   remove: (id: number) => http.delete(`/goals/${id}`),
   // 세부 할 일: 바뀐 목표 하나를 통째로 돌려준다
   addTodo: (goalId: number, title: string) => http.post<Goal>(`/goals/${goalId}/todos`, { title }),

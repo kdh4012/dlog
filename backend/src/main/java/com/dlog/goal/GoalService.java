@@ -31,14 +31,23 @@ public class GoalService {
         return Year.now(KST).getValue();
     }
 
-    public List<GoalResponse> getAll(int year) {
-        return repository.findAllByYearOrderBySortOrderAscIdAsc(year).stream().map(GoalResponse::from).toList();
+    /** month 가 null 이면 연간 목표, 있으면 그 달의 목표 */
+    public List<GoalResponse> getAll(int year, Integer month) {
+        return find(year, month).stream().map(GoalResponse::from).toList();
+    }
+
+    private List<Goal> find(int year, Integer month) {
+        return month == null
+                ? repository.findAllByYearAndMonthIsNullOrderBySortOrderAscIdAsc(year)
+                : repository.findAllByYearAndMonthOrderBySortOrderAscIdAsc(year, month);
     }
 
     @Transactional
     public GoalResponse create(GoalRequest r) {
         int year = r.year() != null ? r.year() : thisYear();
-        return GoalResponse.from(repository.save(new Goal(year, r.title().trim(), repository.findMaxSortOrder(year) + 1)));
+        Integer month = r.month();
+        int order = (month == null ? repository.findMaxYearlySortOrder(year) : repository.findMaxMonthlySortOrder(year, month)) + 1;
+        return GoalResponse.from(repository.save(new Goal(year, month, r.title().trim(), order)));
     }
 
     @Transactional
@@ -60,8 +69,8 @@ public class GoalService {
      * (화면이 오래돼 목록이 달라졌으면 400 → 화면에서 다시 불러온다).
      */
     @Transactional
-    public List<GoalResponse> reorder(int year, List<Long> ids) {
-        List<Goal> goals = repository.findAllByYearOrderBySortOrderAscIdAsc(year);
+    public List<GoalResponse> reorder(int year, Integer month, List<Long> ids) {
+        List<Goal> goals = find(year, month);
         Map<Long, Goal> byId = goals.stream().collect(Collectors.toMap(Goal::getId, g -> g));
         if (ids.size() != goals.size() || !byId.keySet().equals(new HashSet<>(ids))) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
@@ -69,7 +78,7 @@ public class GoalService {
         for (int i = 0; i < ids.size(); i++) {
             byId.get(ids.get(i)).changeOrder(i + 1);
         }
-        return getAll(year);
+        return getAll(year, month);
     }
 
     @Transactional

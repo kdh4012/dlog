@@ -1632,11 +1632,12 @@ button.apply-filter.on b {
   border-top: 1px solid var(--border);
 }
 
-/* 한 줄: 회사 | 도메인 | 메모(넓은 화면만) | 지원일 | 결과 */
+/* 한 줄: 회사 | 도메인 | 메모(넓은 화면만) | 지원일 | 결과 — 열 너비를 고정해 줄끼리 세로로 맞춘다 */
 .apply-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 64px 104px;
   align-items: center;
-  gap: 12px;
+  column-gap: 14px;
   padding: 11px 4px;
   color: inherit;
   font-size: 0.93rem;
@@ -1647,60 +1648,48 @@ button.apply-filter.on b {
   background: var(--subtle);
 }
 
-.apply-company {
-  flex: none;
-  max-width: 34%;
+.apply-company,
+.apply-domain,
+.apply-memo {
+  min-width: 0;
   overflow: hidden;
-  font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.apply-company {
+  font-weight: 700;
 }
 
 .apply-domain {
-  flex: none;
-  max-width: 28%;
-  overflow: hidden;
   color: var(--fg-2);
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .apply-memo {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
   color: var(--muted);
   font-size: 0.85rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .apply-date {
-  flex: none;
   color: var(--muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
 }
 
-/* 좁은 화면: 메모는 숨기고 도메인이 남은 폭을 쓴다 */
+.apply-row .apply-badge {
+  justify-self: end;
+}
+
+/* 좁은 화면: 메모는 숨기고 회사 | 도메인 | 지원일 | 결과 */
 @media (max-width: 640px) {
   .apply-row {
-    gap: 8px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 54px 92px;
+    column-gap: 8px;
     font-size: 0.88rem;
   }
 
   .apply-memo {
     display: none;
-  }
-
-  .apply-domain {
-    flex: 1;
-    max-width: none;
-    min-width: 0;
-  }
-
-  .apply-company {
-    max-width: 38%;
   }
 }
 

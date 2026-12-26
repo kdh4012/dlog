@@ -23,6 +23,8 @@ export interface GoalTodo {
 export interface Goal {
   id: number
   year: number
+  /** 목표 월. 연간 목표면 null */
+  month: number | null
   title: string
   /** 달성했는지 */
   done: boolean

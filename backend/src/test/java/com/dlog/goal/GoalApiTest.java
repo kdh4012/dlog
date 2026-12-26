@@ -111,6 +111,28 @@ class GoalApiTest {
     }
 
     @Test
+    void 월별_목표는_연간_목표와_따로_조회하고_순서도_따로() throws Exception {
+        add("{\"year\":2027,\"title\":\"연간\"}");
+        Integer jan1 = add("{\"year\":2027,\"month\":1,\"title\":\"1월-1\"}");
+        Integer jan2 = add("{\"year\":2027,\"month\":1,\"title\":\"1월-2\"}");
+        add("{\"year\":2027,\"month\":2,\"title\":\"2월\"}");
+
+        mvc.perform(get("/api/goals").param("year", "2027"))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("연간"))
+                .andExpect(jsonPath("$[0].month").doesNotExist());
+        mvc.perform(get("/api/goals").param("year", "2027").param("month", "1"))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].title").value("1월-1"))
+                .andExpect(jsonPath("$[0].month").value(1));
+
+        mvc.perform(put("/api/goals/order").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"year\":2027,\"month\":1,\"ids\":[%d,%d]}".formatted(jan2, jan1)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].title").value("1월-2"));
+    }
+
+    @Test
     void 빈_제목은_400() throws Exception {
         mvc.perform(post("/api/goals").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  \"}"))
                 .andExpect(status().isBadRequest());
