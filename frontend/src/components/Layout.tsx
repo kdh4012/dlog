@@ -55,10 +55,10 @@ export default function Layout() {
             홈
           </NavLink>
           {isAdmin && <NavLink to="/diary">일기</NavLink>}
-          {/* 자산 포트폴리오 메뉴를 잠시 숨기려면 SHOW_ASSETS 를 false 로 (/assets 주소로는 그대로 들어갈 수 있다) */}
-          {isAdmin && SHOW_ASSETS && <NavLink to="/assets">자산 포트폴리오</NavLink>}
+          {/* 자산 메뉴를 잠시 숨기려면 SHOW_ASSETS 를 false 로 (/assets 주소로는 그대로 들어갈 수 있다) */}
+          {isAdmin && SHOW_ASSETS && <NavLink to="/assets">자산</NavLink>}
           {isAdmin && <NavLink to="/ledger">가계부</NavLink>}
-          {isAdmin && <NavLink to="/study">학습 노트</NavLink>}
+          {isAdmin && <NavLink to="/study">이직</NavLink>}
         </nav>
         <div className="sidebar-foot">
           {isAdmin ? (

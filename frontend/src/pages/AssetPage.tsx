@@ -132,7 +132,7 @@ export default function AssetPage() {
   return (
     <div className="invest">
       <div className="invest-title">
-        <h1>자산 포트폴리오</h1>
+        <h1>자산</h1>
         <AssetMemo />
       </div>
 

@@ -1,0 +1,59 @@
+package com.dlog.career;
+
+import com.dlog.global.entity.BaseTimeEntity;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDate;
+
+/** 지원 기록 한 건 (관리자 전용) */
+@Getter
+@Entity
+@Table(name = "job_application")
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class JobApplication extends BaseTimeEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 100)
+    private String company;
+
+    @Column(nullable = false, length = 100)
+    private String position;
+
+    @Column(name = "applied_on", nullable = false)
+    private LocalDate appliedOn;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 30)
+    private ApplicationResult result;
+
+    /** 면접 후기·탈락 사유 등 자유 메모 */
+    @Column(nullable = false, length = 2000)
+    private String memo;
+
+    @Builder
+    private JobApplication(String company, String position, LocalDate appliedOn, ApplicationResult result, String memo) {
+        update(company, position, appliedOn, result, memo);
+    }
+
+    public void update(String company, String position, LocalDate appliedOn, ApplicationResult result, String memo) {
+        this.company = company.strip();
+        this.position = position.strip();
+        this.appliedOn = appliedOn;
+        this.result = result == null ? ApplicationResult.IN_PROGRESS : result;
+        this.memo = memo == null ? "" : memo.strip();
+    }
+}

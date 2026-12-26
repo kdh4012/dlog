@@ -2,15 +2,21 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { studyApi } from '../api'
 import { INTERVIEW_STAGES, STUDY_CATEGORIES, type InterviewStage, type StudyCard, type StudyCategory } from '../api/types'
+import JobApplicationList from '../components/JobApplicationList'
 import Markdown from '../components/Markdown'
 import { ErrorMessage, Loading } from '../components/Status'
 import { useAsync } from '../utils/useAsync'
 
 const CATEGORY_KEYS = Object.keys(STUDY_CATEGORIES) as StudyCategory[]
 
+/** 탭: 카드 분류(정리·면접 질문) + 지원 현황 */
+type Tab = StudyCategory | 'APPLY'
+const TABS: Tab[] = [...CATEGORY_KEYS, 'APPLY']
+const tabLabel = (t: Tab) => (t === 'APPLY' ? '지원 현황' : STUDY_CATEGORIES[t])
+
 const STAGE_KEYS = Object.keys(INTERVIEW_STAGES) as InterviewStage[]
 
-const isCategory = (v: string | null): v is StudyCategory => v != null && v in STUDY_CATEGORIES
+const isTab = (v: string | null): v is Tab => v === 'APPLY' || (v != null && v in STUDY_CATEGORIES)
 const isStage = (v: string | null): v is InterviewStage => v != null && v in INTERVIEW_STAGES
 
 /** 등록일자 최신순 (서버도 같은 순서로 주지만, 탭 전환 시에도 확실히 맞춘다) */
@@ -34,7 +40,7 @@ export default function StudyPage() {
   const [search, setSearch] = useSearchParams()
   // 탭은 주소(?category=)에 두어 수정 후 돌아와도 같은 탭이 열린다. 기본은 정리
   const param = search.get('category')
-  const filter: StudyCategory = isCategory(param) ? param : 'NOTE'
+  const filter: Tab = isTab(param) ? param : 'NOTE'
   // 면접 질문 탭 안의 구분 (?stage=). 기본은 기술면접
   const stageParam = search.get('stage')
   const stage: InterviewStage = isStage(stageParam) ? stageParam : 'TECH'
@@ -45,9 +51,7 @@ export default function StudyPage() {
 
   const cards = useMemo(() => {
     // 면접 질문은 구분(기술/최종)까지 맞는 카드만
-    let list = (data ?? [])
-      .filter((c) => c.category === filter && (filter !== 'INTERVIEW' || (c.stage ?? 'TECH') === stage))
-      .sort(byRecent)
+    let list = (data ?? []).filter((c) => c.category === filter && (filter !== 'INTERVIEW' || (c.stage ?? 'TECH') === stage)).sort(byRecent)
     if (shuffleOrder) {
       const rank = new Map(shuffleOrder.map((id, i) => [id, i]))
       list = [...list].sort((a, b) => (rank.get(a.id) ?? 0) - (rank.get(b.id) ?? 0))
@@ -67,8 +71,10 @@ export default function StudyPage() {
       return next
     })
 
-  const changeFilter = (c: StudyCategory) => {
-    setSearch(c === 'INTERVIEW' ? { category: c, stage } : { category: c }, { replace: true })
+  const changeFilter = (c: Tab) => {
+    setSearch(c === 'INTERVIEW' ? { category: c, stage } : { category: c }, {
+      replace: true,
+    })
     setOpened(new Set())
     setShuffleOrder(null)
   }
@@ -93,27 +99,38 @@ export default function StudyPage() {
   return (
     <div className="study">
       <div className="section-head">
-        <h1>학습 노트</h1>
-        <div className="head-actions">
-          {shuffleOrder && (
-            <button type="button" className="link" onClick={() => setShuffleOrder(null)}>
-              최신순
+        <h1>이직</h1>
+        {filter === 'APPLY' ? (
+          <div className="head-actions">
+            <Link to="/study/applications/new" className="button">
+              지원 추가
+            </Link>
+          </div>
+        ) : (
+          <div className="head-actions">
+            {shuffleOrder && (
+              <button type="button" className="link" onClick={() => setShuffleOrder(null)}>
+                최신순
+              </button>
+            )}
+            <button type="button" className="secondary" onClick={handleShuffle}>
+              섞기
             </button>
-          )}
-          <button type="button" className="secondary" onClick={handleShuffle}>
-            섞기
-          </button>
-          <Link to={filter === 'INTERVIEW' ? `/study/new?category=INTERVIEW&stage=${stage}` : '/study/new?category=NOTE'} className="button">
-            카드 추가
-          </Link>
-        </div>
+            <Link
+              to={filter === 'INTERVIEW' ? `/study/new?category=INTERVIEW&stage=${stage}` : '/study/new?category=NOTE'}
+              className="button"
+            >
+              카드 추가
+            </Link>
+          </div>
+        )}
       </div>
 
       <div className="study-bar">
         <div className="seg" role="group" aria-label="분류">
-          {CATEGORY_KEYS.map((c) => (
-            <button key={c} type="button" className={filter === c ? 'on' : ''} aria-pressed={filter === c} onClick={() => changeFilter(c)}>
-              {STUDY_CATEGORIES[c]} <span className="seg-count">{countOf(c)}</span>
+          {TABS.map((t) => (
+            <button key={t} type="button" className={filter === t ? 'on' : ''} aria-pressed={filter === t} onClick={() => changeFilter(t)}>
+              {tabLabel(t)} {t !== 'APPLY' && <span className="seg-count">{countOf(t)}</span>}
             </button>
           ))}
         </div>
@@ -122,44 +139,56 @@ export default function StudyPage() {
       {filter === 'INTERVIEW' && (
         <div className="study-stages" role="group" aria-label="면접 구분">
           {STAGE_KEYS.map((st) => (
-            <button key={st} type="button" className={`stage-tab${stage === st ? ' on' : ''}`} aria-pressed={stage === st} onClick={() => changeStage(st)}>
+            <button
+              key={st}
+              type="button"
+              className={`stage-tab${stage === st ? ' on' : ''}`}
+              aria-pressed={stage === st}
+              onClick={() => changeStage(st)}
+            >
               {INTERVIEW_STAGES[st]} <span className="seg-count">{stageCount(st)}</span>
             </button>
           ))}
         </div>
       )}
 
-      {loading && <Loading />}
-      {error && <ErrorMessage error={error} />}
+      {filter === 'APPLY' ? (
+        <JobApplicationList />
+      ) : (
+        <>
+          {loading && <Loading />}
+          {error && <ErrorMessage error={error} />}
 
-      <ul className="study-list">
-        {cards.map((c) => {
-          const open = opened.has(c.id)
-          return (
-            <li key={c.id} className={open ? 'open' : undefined}>
-              <button type="button" className="study-q" onClick={() => toggle(c.id)} aria-expanded={open}>
-                <span className="study-q-text">
-                  <span className="study-q-title">{c.title}</span>
-                  <span className="study-q-label">{formatDate(c.registeredAt)}</span>
-                </span>
-                <span className="study-chevron" aria-hidden="true" />
-              </button>
-              {open && (
-                <div className="study-a">
-                  <Markdown>{c.content}</Markdown>
-                  <div className="study-a-actions">
-                    <Link to={`/study/${c.id}/edit`}>수정</Link>
-                    <button type="button" className="link danger" onClick={() => handleDelete(c.id)}>
-                      삭제
-                    </button>
-                  </div>
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-      {data && cards.length === 0 && <p className="empty">표시할 카드가 없습니다.</p>}
+          <ul className="study-list">
+            {cards.map((c) => {
+              const open = opened.has(c.id)
+              return (
+                <li key={c.id} className={open ? 'open' : undefined}>
+                  <button type="button" className="study-q" onClick={() => toggle(c.id)} aria-expanded={open}>
+                    <span className="study-q-text">
+                      <span className="study-q-title">{c.title}</span>
+                      <span className="study-q-label">{formatDate(c.registeredAt)}</span>
+                    </span>
+                    <span className="study-chevron" aria-hidden="true" />
+                  </button>
+                  {open && (
+                    <div className="study-a">
+                      <Markdown>{c.content}</Markdown>
+                      <div className="study-a-actions">
+                        <Link to={`/study/${c.id}/edit`}>수정</Link>
+                        <button type="button" className="link danger" onClick={() => handleDelete(c.id)}>
+                          삭제
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+          {data && cards.length === 0 && <p className="empty">표시할 카드가 없습니다.</p>}
+        </>
+      )}
     </div>
   )
 }

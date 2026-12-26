@@ -1581,6 +1581,100 @@ button.stage-tab.on:not(:disabled):hover {
   color: var(--fg);
 }
 
+/* ---------- 이직 > 지원 현황 ---------- */
+.apply-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 16px 0 4px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.apply-summary b {
+  margin-left: 4px;
+  color: var(--fg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.apply-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.apply-list > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.apply-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.apply-item:hover .apply-company {
+  color: var(--accent);
+}
+
+.apply-main {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+
+.apply-company {
+  font-size: 1.02rem;
+  font-weight: 700;
+}
+
+.apply-sub {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.apply-memo {
+  overflow: hidden;
+  color: var(--fg-2);
+  font-size: 0.88rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.apply-badge {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.apply-badge.progress {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.apply-badge.pass {
+  background: rgba(34, 160, 107, 0.14);
+  color: #1a8a5a;
+}
+
+.apply-badge.fail {
+  background: rgba(229, 72, 77, 0.12);
+  color: #d63a40;
+}
+
+.apply-badge.muted {
+  background: var(--border);
+  color: var(--muted);
+}
+
 /* ---------- 홈: 연도별 목표 ---------- */
 .goal-board {
   margin-top: 20px;

@@ -10,6 +10,7 @@ import HomePage from './pages/HomePage'
 import LedgerPage from './pages/LedgerPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import JobApplicationEditPage from './pages/JobApplicationEditPage'
 import StudyEditPage from './pages/StudyEditPage'
 import StudyPage from './pages/StudyPage'
 
@@ -37,6 +38,8 @@ export default function App() {
               <Route path="study" element={<StudyPage />} />
               <Route path="study/new" element={<StudyEditPage />} />
               <Route path="study/:id/edit" element={<StudyEditPage />} />
+              <Route path="study/applications/new" element={<JobApplicationEditPage />} />
+              <Route path="study/applications/:id/edit" element={<JobApplicationEditPage />} />
               {/* 예전 가계부 주소 */}
               <Route path="expenses" element={<Navigate to="/ledger" replace />} />
             </Route>

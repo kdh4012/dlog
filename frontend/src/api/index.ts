@@ -1,5 +1,7 @@
 import { http } from './client'
 import type {
+  JobApplication,
+  JobApplicationRequest,
   Asset,
   AssetRequest,
   AssetHistoryPoint,
@@ -84,4 +86,12 @@ export const studyApi = {
   create: (body: StudyCardRequest) => http.post<StudyCard>('/study-cards', body),
   update: (id: number, body: StudyCardRequest) => http.put<StudyCard>(`/study-cards/${id}`, body),
   remove: (id: number) => http.delete(`/study-cards/${id}`),
+}
+
+export const jobApplicationApi = {
+  list: () => http.get<JobApplication[]>('/job-applications'),
+  get: (id: number) => http.get<JobApplication>(`/job-applications/${id}`),
+  create: (body: JobApplicationRequest) => http.post<JobApplication>('/job-applications', body),
+  update: (id: number, body: JobApplicationRequest) => http.put<JobApplication>(`/job-applications/${id}`, body),
+  remove: (id: number) => http.delete(`/job-applications/${id}`),
 }

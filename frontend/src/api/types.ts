@@ -71,6 +71,30 @@ export interface StudyCard {
   registeredAt: string
 }
 
+/** 지원 결과 (선택지 순서). 탈락은 어느 단계에서 떨어졌는지를 뜻한다 */
+export const APPLICATION_RESULTS = {
+  IN_PROGRESS: '진행 중',
+  FAILED_DOCUMENT: '서류 탈락',
+  FAILED_TEST: '코테·과제 탈락',
+  FAILED_FIRST_INTERVIEW: '1차 면접 탈락',
+  FAILED_FINAL_INTERVIEW: '최종 면접 탈락',
+  PASSED: '최종 합격',
+  WITHDRAWN: '지원 취소',
+} as const
+export type ApplicationResult = keyof typeof APPLICATION_RESULTS
+
+export interface JobApplication {
+  id: number
+  company: string
+  position: string
+  /** 지원일 yyyy-MM-dd */
+  appliedOn: string
+  result: ApplicationResult
+  memo: string
+}
+
+export type JobApplicationRequest = Omit<JobApplication, 'id'>
+
 /** registeredAt 이 null 이면 서버가 저장 시각으로 채운다 */
 export type StudyCardRequest = Omit<StudyCard, 'id' | 'registeredAt'> & { registeredAt: string | null }
 
