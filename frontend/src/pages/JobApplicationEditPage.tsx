@@ -102,7 +102,7 @@ export default function JobApplicationEditPage() {
       {error && <p className="error pre">{error}</p>}
       <div className="row end">
         {id != null && (
-          <button type="button" className="link danger" onClick={handleDelete}>
+          <button type="button" className="secondary danger form-delete" onClick={handleDelete}>
             삭제
           </button>
         )}

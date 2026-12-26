@@ -680,6 +680,19 @@ textarea {
   gap: 8px;
 }
 
+/* 수정 화면의 삭제: 왼쪽 끝에 테두리 버튼으로 (취소·저장과 떨어뜨려 실수로 누르지 않게) */
+button.form-delete,
+button.form-delete:not(:disabled):hover {
+  margin-right: auto;
+  border-color: var(--border);
+  color: var(--danger);
+}
+
+button.form-delete:not(:disabled):hover {
+  border-color: var(--danger);
+  background: var(--surface);
+}
+
 /* 작성 / 미리보기 전환: 세그먼트 컨트롤 */
 .tabs {
   display: inline-flex;
