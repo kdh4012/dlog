@@ -1582,24 +1582,48 @@ button.stage-tab.on:not(:disabled):hover {
 }
 
 /* ---------- 이직 > 지원 현황 ---------- */
-.apply-summary {
+/* 개수 칸 = 필터 버튼 */
+.apply-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin: 16px 0 4px;
-  color: var(--muted);
-  font-size: 0.9rem;
+  gap: 6px;
+  margin: 16px 0 6px;
 }
 
-.apply-summary b {
-  margin-left: 4px;
+button.apply-filter,
+button.apply-filter:not(:disabled):hover {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+button.apply-filter b {
+  margin-left: 3px;
   color: var(--fg);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
+button.apply-filter:not(:disabled):hover {
+  border-color: var(--muted);
+}
+
+button.apply-filter.on,
+button.apply-filter.on:not(:disabled):hover {
+  border-color: var(--fg);
+  background: var(--fg);
+  color: var(--bg);
+}
+
+button.apply-filter.on b {
+  color: var(--bg);
+}
+
 .apply-list {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -1608,42 +1632,76 @@ button.stage-tab.on:not(:disabled):hover {
   border-top: 1px solid var(--border);
 }
 
-.apply-item {
+/* 한 줄: 회사 | 도메인 | 메모(넓은 화면만) | 지원일 | 결과 */
+.apply-row {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 16px 4px;
+  gap: 12px;
+  padding: 11px 4px;
   color: inherit;
+  font-size: 0.93rem;
   text-decoration: none;
 }
 
-.apply-item:hover .apply-company {
-  color: var(--accent);
-}
-
-.apply-main {
-  display: grid;
-  flex: 1;
-  gap: 3px;
-  min-width: 0;
+.apply-row:hover {
+  background: var(--subtle);
 }
 
 .apply-company {
-  font-size: 1.02rem;
+  flex: none;
+  max-width: 34%;
+  overflow: hidden;
   font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
-.apply-sub {
-  color: var(--muted);
-  font-size: 0.88rem;
+.apply-domain {
+  flex: none;
+  max-width: 28%;
+  overflow: hidden;
+  color: var(--fg-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .apply-memo {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  color: var(--fg-2);
-  font-size: 0.88rem;
+  color: var(--muted);
+  font-size: 0.85rem;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.apply-date {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 좁은 화면: 메모는 숨기고 도메인이 남은 폭을 쓴다 */
+@media (max-width: 640px) {
+  .apply-row {
+    gap: 8px;
+    font-size: 0.88rem;
+  }
+
+  .apply-memo {
+    display: none;
+  }
+
+  .apply-domain {
+    flex: 1;
+    max-width: none;
+    min-width: 0;
+  }
+
+  .apply-company {
+    max-width: 38%;
+  }
 }
 
 .apply-badge {
