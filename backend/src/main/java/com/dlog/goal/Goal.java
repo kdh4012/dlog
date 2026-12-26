@@ -15,7 +15,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 
 /** 한 해의 목표 하나 */
 @Getter
@@ -81,5 +85,24 @@ public class Goal extends BaseTimeEntity {
 
     public void removeTodo(GoalTodo todo) {
         todos.remove(todo);
+    }
+
+    /**
+     * 할 일 순서 변경. ids 는 이 목표의 할 일 id 전체를 원하는 순서대로 담아야 한다.
+     *
+     * @return 목록이 맞지 않으면 false (화면이 오래된 경우)
+     */
+    public boolean reorderTodos(List<Long> ids) {
+        Map<Long, GoalTodo> byId = new HashMap<>();
+        todos.forEach(t -> byId.put(t.getId(), t));
+        if (ids.size() != todos.size() || !byId.keySet().equals(new HashSet<>(ids))) {
+            return false;
+        }
+        for (int i = 0; i < ids.size(); i++) {
+            byId.get(ids.get(i)).changeOrder(i + 1);
+        }
+        // @OrderBy 는 조회할 때만 적용되므로, 응답에 새 순서가 바로 보이도록 목록도 정렬해 둔다
+        todos.sort(Comparator.comparingInt(GoalTodo::getSortOrder));
+        return true;
     }
 }

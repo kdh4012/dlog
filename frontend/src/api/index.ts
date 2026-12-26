@@ -48,6 +48,8 @@ export const goalApi = {
   updateTodo: (todoId: number, title: string) => http.put<Goal>(`/goals/todos/${todoId}`, { title }),
   setTodoDone: (todoId: number, done: boolean) => http.patch<Goal>(`/goals/todos/${todoId}/done`, { done }),
   removeTodo: (todoId: number) => http.delete(`/goals/todos/${todoId}`),
+  /** 그 목표의 할 일 id 전체를 보여줄 순서대로 */
+  reorderTodos: (goalId: number, ids: number[]) => http.put<Goal>(`/goals/${goalId}/todos/order`, { ids }),
 }
 
 export const diaryApi = {

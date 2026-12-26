@@ -41,7 +41,16 @@ interface RowProps {
 }
 
 /** 세부 할 일 한 줄: 체크, 눌러서 수정(Enter 저장·Esc 취소), × 삭제 */
-function TodoRow({ todo, onUpdated, onRemoved }: { todo: GoalTodo; onUpdated: (g: Goal) => void; onRemoved: () => void }) {
+interface TodoRowProps {
+  todo: GoalTodo
+  isFirst: boolean
+  isLast: boolean
+  onUpdated: (g: Goal) => void
+  onRemoved: () => void
+  onMove: (delta: -1 | 1) => void
+}
+
+function TodoRow({ todo, isFirst, isLast, onUpdated, onRemoved, onMove }: TodoRowProps) {
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(todo.title)
 
@@ -105,6 +114,15 @@ function TodoRow({ todo, onUpdated, onRemoved }: { todo: GoalTodo; onUpdated: (g
           {todo.title}
         </button>
       )}
+      {/* 순서 변경 (데스크톱은 마우스를 올렸을 때만 보인다) */}
+      <span className="goal-todo-move">
+        <button type="button" onClick={() => onMove(-1)} disabled={isFirst} aria-label="할 일 위로">
+          ▲
+        </button>
+        <button type="button" onClick={() => onMove(1)} disabled={isLast} aria-label="할 일 아래로">
+          ▼
+        </button>
+      </span>
       <button type="button" className="goal-todo-delete" onClick={handleDelete} aria-label="할 일 삭제" title="삭제">
         ×
       </button>
@@ -125,6 +143,26 @@ function GoalRow(p: RowProps) {
   // 세부 할 일 입력칸 (+ 할 일 을 누르면 열린다)
   const [adding, setAdding] = useState(false)
   const [todoDraft, setTodoDraft] = useState('')
+
+  /** 할 일을 한 칸 옮긴다: 바뀐 순서를 먼저 보여주고 저장, 실패하면 다시 불러온다 */
+  const moveTodo = async (index: number, delta: -1 | 1) => {
+    const target = index + delta
+    if (target < 0 || target >= goal.todos.length) return
+    const next = [...goal.todos]
+    ;[next[index], next[target]] = [next[target], next[index]]
+    p.onGoalUpdated({ ...goal, todos: next })
+    try {
+      p.onGoalUpdated(
+        await goalApi.reorderTodos(
+          goal.id,
+          next.map((t) => t.id),
+        ),
+      )
+    } catch (err) {
+      alert(errorText(err))
+      p.onChanged()
+    }
+  }
 
   const addTodo = async (e: FormEvent) => {
     e.preventDefault()
@@ -233,8 +271,16 @@ function GoalRow(p: RowProps) {
 
       {(goal.todos.length > 0 || adding) && (
         <ul className="goal-todos">
-          {goal.todos.map((t) => (
-            <TodoRow key={t.id} todo={t} onUpdated={p.onGoalUpdated} onRemoved={p.onChanged} />
+          {goal.todos.map((t, i) => (
+            <TodoRow
+              key={t.id}
+              todo={t}
+              isFirst={i === 0}
+              isLast={i === goal.todos.length - 1}
+              onUpdated={p.onGoalUpdated}
+              onRemoved={p.onChanged}
+              onMove={(d) => moveTodo(i, d)}
+            />
           ))}
           {adding && (
             <li className="goal-todo">

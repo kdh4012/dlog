@@ -102,6 +102,18 @@ class GoalApiTest {
         mvc.perform(put("/api/goals/todos/" + todo).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"정처기 따기\"}"))
                 .andExpect(jsonPath("$.todos[0].title").value("정처기 따기"));
 
+        // 순서 변경 (두 번째를 위로). 목록이 맞지 않으면 400
+        Integer second = JsonPath.read(body, "$.todos[1].id");
+        mvc.perform(put("/api/goals/" + goal + "/todos/order").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[%d,%d]}".formatted(second, todo)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.todos[0].title").value("전공 공부하기"));
+        mvc.perform(get("/api/goals").param("year", "2026"))
+                .andExpect(jsonPath("$[0].todos[0].title").value("전공 공부하기"));
+        mvc.perform(put("/api/goals/" + goal + "/todos/order").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"ids\":[%d]}".formatted(todo)))
+                .andExpect(status().isBadRequest());
+
         mvc.perform(delete("/api/goals/todos/" + todo)).andExpect(status().isNoContent());
         mvc.perform(get("/api/goals").param("year", "2026"))
                 .andExpect(jsonPath("$[0].todos.length()").value(1))

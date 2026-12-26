@@ -111,6 +111,15 @@ public class GoalService {
     }
 
     @Transactional
+    public GoalResponse reorderTodos(Long goalId, List<Long> ids) {
+        Goal goal = findById(goalId);
+        if (!goal.reorderTodos(ids)) {
+            throw new BusinessException(ErrorCode.INVALID_INPUT);
+        }
+        return GoalResponse.from(goal);
+    }
+
+    @Transactional
     public void deleteTodo(Long todoId) {
         GoalTodo todo = findTodo(todoId);
         todo.getGoal().removeTodo(todo);

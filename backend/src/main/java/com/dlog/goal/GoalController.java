@@ -4,6 +4,7 @@ import com.dlog.goal.dto.GoalDoneRequest;
 import com.dlog.goal.dto.GoalOrderRequest;
 import com.dlog.goal.dto.GoalRequest;
 import com.dlog.goal.dto.GoalResponse;
+import com.dlog.goal.dto.GoalTodoOrderRequest;
 import com.dlog.goal.dto.GoalTodoRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
@@ -74,6 +75,12 @@ public class GoalController {
     @ResponseStatus(HttpStatus.CREATED)
     public GoalResponse addTodo(@PathVariable Long id, @Valid @RequestBody GoalTodoRequest request) {
         return goalService.addTodo(id, request);
+    }
+
+    /** 할 일 순서 변경: 그 목표의 할 일 id 전체를 순서대로 */
+    @PutMapping("/{id}/todos/order")
+    public GoalResponse reorderTodos(@PathVariable Long id, @Valid @RequestBody GoalTodoOrderRequest request) {
+        return goalService.reorderTodos(id, request.ids());
     }
 
     @PutMapping("/todos/{todoId}")

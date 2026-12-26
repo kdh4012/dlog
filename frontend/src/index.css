@@ -1966,6 +1966,10 @@ button.goal-delete:not(:disabled):hover {
   button.goal-todo-delete:not(:disabled):hover {
     opacity: 0.6;
   }
+
+  .goal-todo-move {
+    opacity: 0.7;
+  }
 }
 
 /* ---------- 목표의 세부 할 일 ---------- */
@@ -2069,6 +2073,40 @@ button.goal-todo-title:not(:disabled):hover {
   flex: 1;
   align-items: center;
   gap: 10px;
+}
+
+/* 할 일 순서 변경 ▲▼ */
+.goal-todo-move {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  opacity: 0;
+}
+
+.goal-todo:hover .goal-todo-move,
+.goal-todo-move:focus-within {
+  opacity: 1;
+}
+
+.goal-todo-move button,
+.goal-todo-move button:not(:disabled):hover {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+
+.goal-todo-move button:not(:disabled):hover {
+  background: var(--subtle);
+  color: var(--fg);
+}
+
+.goal-todo-move button:disabled {
+  opacity: 0.3;
 }
 
 button.goal-todo-delete,

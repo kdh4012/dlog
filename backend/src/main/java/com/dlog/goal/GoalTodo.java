@@ -49,6 +49,10 @@ public class GoalTodo extends BaseTimeEntity {
         this.title = title;
     }
 
+    void changeOrder(int sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
     public void changeDone(boolean done) {
         this.done = done;
     }
