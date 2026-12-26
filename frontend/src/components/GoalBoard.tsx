@@ -143,6 +143,9 @@ function GoalRow(p: RowProps) {
   // 세부 할 일 입력칸 (+ 할 일 을 누르면 열린다)
   const [adding, setAdding] = useState(false)
   const [todoDraft, setTodoDraft] = useState('')
+  // 세부 할 일 목록 접기/펼치기. 기본은 접힘
+  const [expanded, setExpanded] = useState(false)
+  const doneTodos = goal.todos.filter((t) => t.done).length
 
   /** 할 일을 한 칸 옮긴다: 바뀐 순서를 먼저 보여주고 저장, 실패하면 다시 불러온다 */
   const moveTodo = async (index: number, delta: -1 | 1) => {
@@ -253,7 +256,28 @@ function GoalRow(p: RowProps) {
             {goal.title}
           </button>
         )}
-        <button type="button" className="goal-todo-add" onClick={() => setAdding((a) => !a)} title="세부 할 일 추가">
+        {goal.todos.length > 0 && (
+          <button
+            type="button"
+            className={`goal-todo-toggle${expanded ? ' open' : ''}`}
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            title={expanded ? '할 일 접기' : '할 일 펼치기'}
+          >
+            {doneTodos}/{goal.todos.length}
+            <span className="chevron-sm" aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          className="goal-todo-add"
+          onClick={() => {
+            // 할 일을 추가하려면 목록도 펼쳐 둔다
+            setAdding((a) => !a)
+            setExpanded(true)
+          }}
+          title="세부 할 일 추가"
+        >
           + 할 일
         </button>
         <span className="goal-move">
@@ -269,19 +293,20 @@ function GoalRow(p: RowProps) {
         </button>
       </div>
 
-      {(goal.todos.length > 0 || adding) && (
+      {((expanded && goal.todos.length > 0) || adding) && (
         <ul className="goal-todos">
-          {goal.todos.map((t, i) => (
-            <TodoRow
-              key={t.id}
-              todo={t}
-              isFirst={i === 0}
-              isLast={i === goal.todos.length - 1}
-              onUpdated={p.onGoalUpdated}
-              onRemoved={p.onChanged}
-              onMove={(d) => moveTodo(i, d)}
-            />
-          ))}
+          {expanded &&
+            goal.todos.map((t, i) => (
+              <TodoRow
+                key={t.id}
+                todo={t}
+                isFirst={i === 0}
+                isLast={i === goal.todos.length - 1}
+                onUpdated={p.onGoalUpdated}
+                onRemoved={p.onChanged}
+                onMove={(d) => moveTodo(i, d)}
+              />
+            ))}
           {adding && (
             <li className="goal-todo">
               <form className="goal-todo-form" onSubmit={addTodo}>
