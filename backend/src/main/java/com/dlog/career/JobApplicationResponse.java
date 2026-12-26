@@ -7,10 +7,11 @@ public record JobApplicationResponse(
         String company,
         String domain,
         LocalDate appliedOn,
+        LocalDate deadline,
         ApplicationResult result,
         String memo
 ) {
     static JobApplicationResponse from(JobApplication a) {
-        return new JobApplicationResponse(a.getId(), a.getCompany(), a.getDomain(), a.getAppliedOn(), a.getResult(), a.getMemo());
+        return new JobApplicationResponse(a.getId(), a.getCompany(), a.getDomain(), a.getAppliedOn(), a.getDeadline(), a.getResult(), a.getMemo());
     }
 }

@@ -11,6 +11,14 @@ const today = () => {
   return d.toISOString().slice(0, 10)
 }
 
+/** yyyy-MM-dd 에 한 달을 더한다 (1/31 → 2/28 처럼 그 달의 마지막 날로 맞춘다) */
+const plusOneMonth = (date: string) => {
+  const [y, m, d] = date.split('-').map(Number)
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate() // 다음 달의 마지막 날
+  const next = new Date(Date.UTC(y, m, Math.min(d, last)))
+  return next.toISOString().slice(0, 10)
+}
+
 const LIST_URL = '/study?category=APPLY'
 
 /** 지원 기록 추가·수정 (이직 > 지원 현황) */
@@ -22,16 +30,19 @@ export default function JobApplicationEditPage() {
     company: '',
     domain: '',
     appliedOn: today(),
+    deadline: plusOneMonth(today()),
     result: 'IN_PROGRESS',
     memo: '',
   })
   const [error, setError] = useState('')
+  // 마감일을 직접 고치기 전까지는 지원일을 바꾸면 마감일도 '지원일 + 1달'로 따라간다 (새 기록만)
+  const [deadlineTouched, setDeadlineTouched] = useState(id != null)
 
   useEffect(() => {
     if (id == null) return
     jobApplicationApi
       .get(id)
-      .then(({ company, domain, appliedOn, result, memo }) => setForm({ company, domain, appliedOn, result, memo }))
+      .then(({ company, domain, appliedOn, deadline, result, memo }) => setForm({ company, domain, appliedOn, deadline, result, memo }))
       .catch((e: Error) => setError(e.message))
   }, [id])
 
@@ -76,7 +87,26 @@ export default function JobApplicationEditPage() {
       <div className="row">
         <label>
           지원일
-          <input type="date" value={form.appliedOn} onChange={(e) => set('appliedOn', e.target.value)} required />
+          <input
+            type="date"
+            value={form.appliedOn}
+            onChange={(e) => {
+              const appliedOn = e.target.value
+              setForm((f) => ({ ...f, appliedOn, deadline: !deadlineTouched && appliedOn ? plusOneMonth(appliedOn) : f.deadline }))
+            }}
+            required
+          />
+        </label>
+        <label>
+          마감일
+          <input
+            type="date"
+            value={form.deadline ?? ''}
+            onChange={(e) => {
+              setDeadlineTouched(true)
+              set('deadline', e.target.value || null)
+            }}
+          />
         </label>
         <label>
           결과

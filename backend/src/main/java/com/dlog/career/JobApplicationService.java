@@ -30,6 +30,7 @@ public class JobApplicationService {
                 .company(r.company())
                 .domain(r.domain())
                 .appliedOn(r.appliedOn())
+                .deadline(r.deadline())
                 .result(r.result())
                 .memo(r.memo())
                 .build());
@@ -39,7 +40,7 @@ public class JobApplicationService {
     @Transactional
     public JobApplicationResponse update(Long id, JobApplicationRequest r) {
         JobApplication a = findById(id);
-        a.update(r.company(), r.domain(), r.appliedOn(), r.result(), r.memo());
+        a.update(r.company(), r.domain(), r.appliedOn(), r.deadline(), r.result(), r.memo());
         return JobApplicationResponse.from(a);
     }
 

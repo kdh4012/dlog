@@ -1648,7 +1648,7 @@ button.apply-filter.on b {
 /* 한 줄: 회사 | 도메인 | 메모(넓은 화면만) | 지원일 | 결과 — 열 너비를 고정해 줄끼리 세로로 맞춘다 */
 .apply-row {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 64px 104px;
+  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 64px 72px 104px;
   align-items: center;
   column-gap: 14px;
   padding: 11px 4px;
@@ -1701,7 +1701,8 @@ button.apply-filter.on b {
     font-size: 0.88rem;
   }
 
-  .apply-memo {
+  .apply-memo,
+  .apply-deadline {
     display: none;
   }
 }

@@ -6,8 +6,7 @@ import { ErrorMessage, Loading } from './Status'
 import { useAsync } from '../utils/useAsync'
 
 /** 결과 뱃지 색: 진행 중(파랑) · 합격(초록) · 탈락(빨강) · 취소(회색) */
-const tone = (r: ApplicationResult) =>
-  r === 'IN_PROGRESS' ? 'progress' : r === 'PASSED' ? 'pass' : r === 'WITHDRAWN' ? 'muted' : 'fail'
+const tone = (r: ApplicationResult) => (r === 'IN_PROGRESS' ? 'progress' : r === 'PASSED' ? 'pass' : r === 'WITHDRAWN' ? 'muted' : 'fail')
 
 /** 위쪽 개수 칸 = 필터. 누르면 그 결과만 보인다 */
 type Filter = 'ALL' | 'IN_PROGRESS' | 'FAILED' | 'PASSED'
@@ -21,13 +20,21 @@ const FILTERS: [Filter, string, (r: ApplicationResult) => boolean][] = [
 /** 2026-11-03 → 26.11.03 */
 const formatDate = (d: string) => d.slice(2).replaceAll('-', '.')
 
+/** 탈락·지원 취소는 끝난 지원이라 맨 아래로 */
+const isClosed = (r: ApplicationResult) => r.startsWith('FAILED') || r === 'WITHDRAWN'
+
 /** 이직 > 지원 현황: 한 줄에 회사·도메인·지원일·결과, 결과별 필터 */
 export default function JobApplicationList() {
   const { data, error, loading } = useAsync(() => jobApplicationApi.list(), [])
   const [filter, setFilter] = useState<Filter>('ALL')
   const all = data ?? []
   const match = FILTERS.find(([f]) => f === filter)![2]
-  const list = all.filter((a) => match(a.result))
+  // 진행 중·합격이 위, 탈락·취소가 아래. 같은 묶음 안에서는 지원일 최신순 (서버 순서 유지)
+  const list = all
+    .filter((a) => match(a.result))
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => Number(isClosed(x.a.result)) - Number(isClosed(y.a.result)) || x.i - y.i)
+    .map(({ a }) => a)
 
   return (
     <>
@@ -58,7 +65,12 @@ export default function JobApplicationList() {
               <span className="apply-domain">{a.domain}</span>
               {/* 메모는 넓은 화면에서만 흐리게 한 줄 (전체는 마우스를 올리거나 눌러서) */}
               <span className="apply-memo">{a.memo.split('\n')[0]}</span>
-              <span className="apply-date">{formatDate(a.appliedOn)}</span>
+              <span className="apply-date" title="지원일">
+                {formatDate(a.appliedOn)}
+              </span>
+              <span className="apply-date apply-deadline" title="마감일">
+                {a.deadline ? `~${formatDate(a.deadline)}` : ''}
+              </span>
               <span className={`apply-badge ${tone(a.result)}`}>{APPLICATION_RESULTS[a.result]}</span>
             </Link>
           </li>

@@ -11,6 +11,7 @@ public record JobApplicationRequest(
         @NotBlank @Size(max = 100) String company,
         /* 도메인 */ @NotBlank @Size(max = 100) String domain,
         @NotNull LocalDate appliedOn,
+        /* 공고 마감일 (선택) */ LocalDate deadline,
         ApplicationResult result,
         @Size(max = 2000) String memo
 ) {

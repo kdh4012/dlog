@@ -101,6 +101,8 @@ export interface JobApplication {
   domain: string
   /** 지원일 yyyy-MM-dd */
   appliedOn: string
+  /** 공고 마감일 yyyy-MM-dd. 모르면 null */
+  deadline: string | null
   result: ApplicationResult
   memo: string
 }

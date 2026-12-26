@@ -37,6 +37,9 @@ public class JobApplication extends BaseTimeEntity {
     @Column(name = "applied_on", nullable = false)
     private LocalDate appliedOn;
 
+    /** 공고 마감일. 모르면 null */
+    private LocalDate deadline;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private ApplicationResult result;
@@ -46,14 +49,17 @@ public class JobApplication extends BaseTimeEntity {
     private String memo;
 
     @Builder
-    private JobApplication(String company, String domain, LocalDate appliedOn, ApplicationResult result, String memo) {
-        update(company, domain, appliedOn, result, memo);
+    private JobApplication(String company, String domain, LocalDate appliedOn, LocalDate deadline, ApplicationResult result,
+                           String memo) {
+        update(company, domain, appliedOn, deadline, result, memo);
     }
 
-    public void update(String company, String domain, LocalDate appliedOn, ApplicationResult result, String memo) {
+    public void update(String company, String domain, LocalDate appliedOn, LocalDate deadline, ApplicationResult result,
+                       String memo) {
         this.company = company.strip();
         this.domain = domain.strip();
         this.appliedOn = appliedOn;
+        this.deadline = deadline;
         this.result = result == null ? ApplicationResult.IN_PROGRESS : result;
         this.memo = memo == null ? "" : memo.strip();
     }

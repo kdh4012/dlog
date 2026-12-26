@@ -41,13 +41,15 @@ class JobApplicationApiTest {
         mvc.perform(get("/api/job-applications/" + id))
                 .andExpect(jsonPath("$.company").value("가나다전자"))
                 .andExpect(jsonPath("$.result").value("IN_PROGRESS"))
+                .andExpect(jsonPath("$.deadline").doesNotExist())
                 .andExpect(jsonPath("$.memo").value(""));
 
         mvc.perform(put("/api/job-applications/" + id).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"company":"가나다전자","domain":"스마트팩토리","appliedOn":"2026-11-03",
+                        {"company":"가나다전자","domain":"스마트팩토리","appliedOn":"2026-11-03","deadline":"2026-12-03",
                          "result":"FAILED_FIRST_INTERVIEW","memo":"라이브 코딩에서 막힘"}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result").value("FAILED_FIRST_INTERVIEW"))
+                .andExpect(jsonPath("$.deadline").value("2026-12-03"))
                 .andExpect(jsonPath("$.domain").value("스마트팩토리"))
                 .andExpect(jsonPath("$.memo").value("라이브 코딩에서 막힘"));
 
