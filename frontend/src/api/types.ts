@@ -95,7 +95,8 @@ export type ApplicationResult = keyof typeof APPLICATION_RESULTS
 export interface JobApplication {
   id: number
   company: string
-  position: string
+  /** 도메인 (예: 반도체 MES, 핀테크) */
+  domain: string
   /** 지원일 yyyy-MM-dd */
   appliedOn: string
   result: ApplicationResult

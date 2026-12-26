@@ -30,8 +30,9 @@ public class JobApplication extends BaseTimeEntity {
     @Column(nullable = false, length = 100)
     private String company;
 
-    @Column(nullable = false, length = 100)
-    private String position;
+    /** 도메인 (예: 반도체 MES, 핀테크) */
+    @Column(name = "business_domain", nullable = false, length = 100)
+    private String domain;
 
     @Column(name = "applied_on", nullable = false)
     private LocalDate appliedOn;
@@ -45,13 +46,13 @@ public class JobApplication extends BaseTimeEntity {
     private String memo;
 
     @Builder
-    private JobApplication(String company, String position, LocalDate appliedOn, ApplicationResult result, String memo) {
-        update(company, position, appliedOn, result, memo);
+    private JobApplication(String company, String domain, LocalDate appliedOn, ApplicationResult result, String memo) {
+        update(company, domain, appliedOn, result, memo);
     }
 
-    public void update(String company, String position, LocalDate appliedOn, ApplicationResult result, String memo) {
+    public void update(String company, String domain, LocalDate appliedOn, ApplicationResult result, String memo) {
         this.company = company.strip();
-        this.position = position.strip();
+        this.domain = domain.strip();
         this.appliedOn = appliedOn;
         this.result = result == null ? ApplicationResult.IN_PROGRESS : result;
         this.memo = memo == null ? "" : memo.strip();

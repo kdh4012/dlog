@@ -28,7 +28,7 @@ public class JobApplicationService {
     public JobApplicationResponse create(JobApplicationRequest r) {
         JobApplication saved = repository.save(JobApplication.builder()
                 .company(r.company())
-                .position(r.position())
+                .domain(r.domain())
                 .appliedOn(r.appliedOn())
                 .result(r.result())
                 .memo(r.memo())
@@ -39,7 +39,7 @@ public class JobApplicationService {
     @Transactional
     public JobApplicationResponse update(Long id, JobApplicationRequest r) {
         JobApplication a = findById(id);
-        a.update(r.company(), r.position(), r.appliedOn(), r.result(), r.memo());
+        a.update(r.company(), r.domain(), r.appliedOn(), r.result(), r.memo());
         return JobApplicationResponse.from(a);
     }
 

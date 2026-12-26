@@ -29,7 +29,7 @@ class JobApplicationApiTest {
 
     private Integer create(String company, String appliedOn) throws Exception {
         String body = mvc.perform(post("/api/job-applications").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"company":" %s ","position":"백엔드 개발자","appliedOn":"%s"}""".formatted(company, appliedOn)))
+                        {"company":" %s ","domain":"반도체 MES","appliedOn":"%s"}""".formatted(company, appliedOn)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return JsonPath.read(body, "$.id");
@@ -44,11 +44,11 @@ class JobApplicationApiTest {
                 .andExpect(jsonPath("$.memo").value(""));
 
         mvc.perform(put("/api/job-applications/" + id).contentType(MediaType.APPLICATION_JSON).content("""
-                        {"company":"가나다전자","position":"MES 개발","appliedOn":"2026-11-03",
+                        {"company":"가나다전자","domain":"스마트팩토리","appliedOn":"2026-11-03",
                          "result":"FAILED_FIRST_INTERVIEW","memo":"라이브 코딩에서 막힘"}"""))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.result").value("FAILED_FIRST_INTERVIEW"))
-                .andExpect(jsonPath("$.position").value("MES 개발"))
+                .andExpect(jsonPath("$.domain").value("스마트팩토리"))
                 .andExpect(jsonPath("$.memo").value("라이브 코딩에서 막힘"));
 
         mvc.perform(delete("/api/job-applications/" + id)).andExpect(status().isNoContent());
@@ -69,10 +69,10 @@ class JobApplicationApiTest {
     @Test
     void 회사나_지원일이_없으면_400() throws Exception {
         mvc.perform(post("/api/job-applications").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"company":"","position":"x","appliedOn":"2026-01-01"}"""))
+                        {"company":"","domain":"x","appliedOn":"2026-01-01"}"""))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/api/job-applications").contentType(MediaType.APPLICATION_JSON).content("""
-                        {"company":"a","position":"x"}"""))
+                        {"company":"a","domain":"x"}"""))
                 .andExpect(status().isBadRequest());
     }
 }

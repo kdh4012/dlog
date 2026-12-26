@@ -45,7 +45,7 @@ export default function JobApplicationList() {
               <span className="apply-main">
                 <span className="apply-company">{a.company}</span>
                 <span className="apply-sub">
-                  {a.position} · {formatDate(a.appliedOn)}
+                  {a.domain} · {formatDate(a.appliedOn)}
                 </span>
                 {a.memo && <span className="apply-memo">{a.memo.split('\n')[0]}</span>}
               </span>

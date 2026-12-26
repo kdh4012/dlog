@@ -9,7 +9,7 @@ import java.time.LocalDate;
 /** result 가 없으면 진행 중으로 저장한다 */
 public record JobApplicationRequest(
         @NotBlank @Size(max = 100) String company,
-        @NotBlank @Size(max = 100) String position,
+        /* 도메인 */ @NotBlank @Size(max = 100) String domain,
         @NotNull LocalDate appliedOn,
         ApplicationResult result,
         @Size(max = 2000) String memo

@@ -20,7 +20,7 @@ export default function JobApplicationEditPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState<JobApplicationRequest>({
     company: '',
-    position: '',
+    domain: '',
     appliedOn: today(),
     result: 'IN_PROGRESS',
     memo: '',
@@ -31,7 +31,7 @@ export default function JobApplicationEditPage() {
     if (id == null) return
     jobApplicationApi
       .get(id)
-      .then(({ company, position, appliedOn, result, memo }) => setForm({ company, position, appliedOn, result, memo }))
+      .then(({ company, domain, appliedOn, result, memo }) => setForm({ company, domain, appliedOn, result, memo }))
       .catch((e: Error) => setError(e.message))
   }, [id])
 
@@ -63,12 +63,12 @@ export default function JobApplicationEditPage() {
           <input value={form.company} onChange={(e) => set('company', e.target.value)} maxLength={100} required />
         </label>
         <label>
-          직무
+          도메인
           <input
-            value={form.position}
-            onChange={(e) => set('position', e.target.value)}
+            value={form.domain}
+            onChange={(e) => set('domain', e.target.value)}
             maxLength={100}
-            placeholder="예) 백엔드 개발자"
+            placeholder="예) 반도체 MES, 핀테크"
             required
           />
         </label>

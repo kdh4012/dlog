@@ -5,12 +5,12 @@ import java.time.LocalDate;
 public record JobApplicationResponse(
         Long id,
         String company,
-        String position,
+        String domain,
         LocalDate appliedOn,
         ApplicationResult result,
         String memo
 ) {
     static JobApplicationResponse from(JobApplication a) {
-        return new JobApplicationResponse(a.getId(), a.getCompany(), a.getPosition(), a.getAppliedOn(), a.getResult(), a.getMemo());
+        return new JobApplicationResponse(a.getId(), a.getCompany(), a.getDomain(), a.getAppliedOn(), a.getResult(), a.getMemo());
     }
 }
