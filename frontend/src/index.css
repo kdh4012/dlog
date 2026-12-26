@@ -2599,3 +2599,92 @@ button.memo-btn:not(:disabled):hover {
   gap: 10px;
   margin-top: 8px;
 }
+
+/* 이직 > 지원서 정보 */
+.resume-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 16px 0 8px;
+}
+.resume-bulk,
+.resume-editor {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.resume-editor-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.resume-editor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.resume-editor-actions .resume-hint {
+  margin-right: auto;
+}
+.resume-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.resume-group h3 {
+  margin: 24px 0 4px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.resume-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.resume-list > li + li {
+  border-top: 1px solid var(--border);
+}
+.resume-row {
+  display: grid;
+  grid-template-columns: 9em minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 10px 4px;
+}
+.resume-label {
+  color: var(--fg-2);
+  font-size: 0.9rem;
+}
+/* 여러 줄 값(경력기술서 등)도 줄바꿈 그대로 */
+.resume-value {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.resume-photo {
+  width: 120px;
+  border-radius: 6px;
+}
+.resume-actions {
+  display: flex;
+  gap: 10px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.resume-actions button:disabled {
+  opacity: 0.3;
+}
+@media (max-width: 640px) {
+  .resume-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .resume-value,
+  .resume-photo {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

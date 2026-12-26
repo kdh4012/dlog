@@ -109,6 +109,18 @@ export interface JobApplication {
 
 export type JobApplicationRequest = Omit<JobApplication, 'id'>
 
+/** 이직 > 지원서 정보 한 줄 (사진은 value 에 data URL) */
+export interface ResumeItem {
+  id: number
+  /** 구분 (예: 인적사항, 학력) */
+  section: string
+  label: string
+  value: string
+  sortOrder: number
+}
+
+export type ResumeItemRequest = Pick<ResumeItem, 'section' | 'label' | 'value'>
+
 /** registeredAt 이 null 이면 서버가 저장 시각으로 채운다 */
 export type StudyCardRequest = Omit<StudyCard, 'id' | 'registeredAt'> & { registeredAt: string | null }
 

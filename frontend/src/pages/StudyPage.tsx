@@ -4,19 +4,23 @@ import { studyApi } from '../api'
 import { INTERVIEW_STAGES, STUDY_CATEGORIES, type InterviewStage, type StudyCard, type StudyCategory } from '../api/types'
 import JobApplicationList from '../components/JobApplicationList'
 import Markdown from '../components/Markdown'
+import ResumeInfo from '../components/ResumeInfo'
 import { ErrorMessage, Loading } from '../components/Status'
 import { useAsync } from '../utils/useAsync'
 
 const CATEGORY_KEYS = Object.keys(STUDY_CATEGORIES) as StudyCategory[]
 
-/** 탭: 카드 분류(정리·면접 질문) + 지원 현황 */
-type Tab = StudyCategory | 'APPLY'
-const TABS: Tab[] = [...CATEGORY_KEYS, 'APPLY']
-const tabLabel = (t: Tab) => (t === 'APPLY' ? '지원 현황' : STUDY_CATEGORIES[t])
+/** 탭: 카드 분류(정리·면접 질문) + 지원 현황 + 지원서 정보 */
+type ExtraTab = 'APPLY' | 'PROFILE'
+type Tab = StudyCategory | ExtraTab
+const EXTRA_TABS: Record<ExtraTab, string> = { APPLY: '지원 현황', PROFILE: '지원서 정보' }
+const TABS: Tab[] = [...CATEGORY_KEYS, 'APPLY', 'PROFILE']
+const isExtra = (t: Tab): t is ExtraTab => t in EXTRA_TABS
+const tabLabel = (t: Tab) => (isExtra(t) ? EXTRA_TABS[t] : STUDY_CATEGORIES[t])
 
 const STAGE_KEYS = Object.keys(INTERVIEW_STAGES) as InterviewStage[]
 
-const isTab = (v: string | null): v is Tab => v === 'APPLY' || (v != null && v in STUDY_CATEGORIES)
+const isTab = (v: string | null): v is Tab => v != null && (v in EXTRA_TABS || v in STUDY_CATEGORIES)
 const isStage = (v: string | null): v is InterviewStage => v != null && v in INTERVIEW_STAGES
 
 /** 등록일자 최신순 (서버도 같은 순서로 주지만, 탭 전환 시에도 확실히 맞춘다) */
@@ -100,7 +104,7 @@ export default function StudyPage() {
     <div className="study">
       <div className="section-head">
         <h1>이직</h1>
-        {filter === 'APPLY' ? (
+        {filter === 'PROFILE' ? null : filter === 'APPLY' ? (
           <div className="head-actions">
             <Link to="/study/applications/new" className="button">
               지원 추가
@@ -130,7 +134,7 @@ export default function StudyPage() {
         <div className="seg" role="group" aria-label="분류">
           {TABS.map((t) => (
             <button key={t} type="button" className={filter === t ? 'on' : ''} aria-pressed={filter === t} onClick={() => changeFilter(t)}>
-              {tabLabel(t)} {t !== 'APPLY' && <span className="seg-count">{countOf(t)}</span>}
+              {tabLabel(t)} {!isExtra(t) && <span className="seg-count">{countOf(t)}</span>}
             </button>
           ))}
         </div>
@@ -152,7 +156,9 @@ export default function StudyPage() {
         </div>
       )}
 
-      {filter === 'APPLY' ? (
+      {filter === 'PROFILE' ? (
+        <ResumeInfo />
+      ) : filter === 'APPLY' ? (
         <JobApplicationList />
       ) : (
         <>

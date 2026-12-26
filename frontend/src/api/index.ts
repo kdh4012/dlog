@@ -15,6 +15,8 @@ import type {
   LedgerItem,
   LedgerItemRequest,
   PageResponse,
+  ResumeItem,
+  ResumeItemRequest,
   Resolution,
   StudyCard,
   StudyCardRequest,
@@ -102,4 +104,13 @@ export const jobApplicationApi = {
   create: (body: JobApplicationRequest) => http.post<JobApplication>('/job-applications', body),
   update: (id: number, body: JobApplicationRequest) => http.put<JobApplication>(`/job-applications/${id}`, body),
   remove: (id: number) => http.delete(`/job-applications/${id}`),
+}
+
+export const resumeApi = {
+  list: () => http.get<ResumeItem[]>('/resume-items'),
+  create: (body: ResumeItemRequest) => http.post<ResumeItem>('/resume-items', body),
+  createAll: (items: ResumeItemRequest[]) => http.post<ResumeItem[]>('/resume-items/bulk', { items }),
+  update: (id: number, body: ResumeItemRequest) => http.put<ResumeItem>(`/resume-items/${id}`, body),
+  move: (id: number, direction: -1 | 1) => http.put<void>(`/resume-items/${id}/move?direction=${direction}`, null),
+  remove: (id: number) => http.delete(`/resume-items/${id}`),
 }
