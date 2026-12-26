@@ -65,11 +65,11 @@ export default function JobApplicationList() {
               <span className="apply-domain">{a.domain}</span>
               {/* 메모는 넓은 화면에서만 흐리게 한 줄 (전체는 마우스를 올리거나 눌러서) */}
               <span className="apply-memo">{a.memo.split('\n')[0]}</span>
-              <span className="apply-date" title="지원일">
-                {formatDate(a.appliedOn)}
-              </span>
-              <span className="apply-date apply-deadline" title="마감일">
-                {a.deadline ? `~${formatDate(a.deadline)}` : ''}
+              {/* 기간: 지원일 – 마감일. 세 칸을 고정 폭으로 둬서 줄끼리 날짜·구분선이 세로로 맞는다 */}
+              <span className="apply-period" title={a.deadline ? '지원일 – 마감일' : '지원일'}>
+                <span>{formatDate(a.appliedOn)}</span>
+                <span className="apply-period-sep">{a.deadline ? '–' : ''}</span>
+                <span className="apply-period-end">{a.deadline ? formatDate(a.deadline) : ''}</span>
               </span>
               <span className={`apply-badge ${tone(a.result)}`}>{APPLICATION_RESULTS[a.result]}</span>
             </Link>

@@ -1648,7 +1648,7 @@ button.apply-filter.on b {
 /* 한 줄: 회사 | 도메인 | 메모(넓은 화면만) | 지원일 | 결과 — 열 너비를 고정해 줄끼리 세로로 맞춘다 */
 .apply-row {
   display: grid;
-  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 64px 72px 104px;
+  grid-template-columns: 170px minmax(0, 1.3fr) minmax(0, 1fr) 146px 104px;
   align-items: center;
   column-gap: 14px;
   padding: 11px 4px;
@@ -1683,10 +1683,16 @@ button.apply-filter.on b {
   font-size: 0.85rem;
 }
 
-.apply-date {
+.apply-period {
+  display: grid;
+  grid-template-columns: 62px 22px 62px;
   color: var(--muted);
   font-size: 0.85rem;
   font-variant-numeric: tabular-nums;
+}
+
+.apply-period-sep {
+  text-align: center;
 }
 
 .apply-row .apply-badge {
@@ -1696,14 +1702,20 @@ button.apply-filter.on b {
 /* 좁은 화면: 메모는 숨기고 회사 | 도메인 | 지원일 | 결과 */
 @media (max-width: 640px) {
   .apply-row {
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 54px 92px;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) 58px 92px;
     column-gap: 8px;
     font-size: 0.88rem;
   }
 
+  /* 좁은 화면은 지원일만 */
   .apply-memo,
-  .apply-deadline {
+  .apply-period-sep,
+  .apply-period-end {
     display: none;
+  }
+
+  .apply-period {
+    grid-template-columns: 1fr;
   }
 }
 
