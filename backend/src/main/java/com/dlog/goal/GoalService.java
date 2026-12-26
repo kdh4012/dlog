@@ -4,6 +4,7 @@ import com.dlog.global.error.BusinessException;
 import com.dlog.global.error.ErrorCode;
 import com.dlog.goal.dto.GoalRequest;
 import com.dlog.goal.dto.GoalResponse;
+import com.dlog.goal.dto.GoalTodoRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ public class GoalService {
     private static final ZoneId KST = ZoneId.of("Asia/Seoul");
 
     private final GoalRepository repository;
+    private final GoalTodoRepository todoRepository;
 
     /** 올해 (한국 시간) */
     public static int thisYear() {
@@ -73,6 +75,40 @@ public class GoalService {
     @Transactional
     public void delete(Long id) {
         repository.delete(findById(id));
+    }
+
+    // ---------- 세부 할 일: 바뀐 목표 하나를 통째로 돌려준다 ----------
+
+    @Transactional
+    public GoalResponse addTodo(Long goalId, GoalTodoRequest r) {
+        Goal goal = findById(goalId);
+        goal.addTodo(r.title().trim());
+        repository.flush(); // 새 할 일의 id 를 응답에 담기 위해
+        return GoalResponse.from(goal);
+    }
+
+    @Transactional
+    public GoalResponse updateTodo(Long todoId, GoalTodoRequest r) {
+        GoalTodo todo = findTodo(todoId);
+        todo.changeTitle(r.title().trim());
+        return GoalResponse.from(todo.getGoal());
+    }
+
+    @Transactional
+    public GoalResponse changeTodoDone(Long todoId, boolean done) {
+        GoalTodo todo = findTodo(todoId);
+        todo.changeDone(done);
+        return GoalResponse.from(todo.getGoal());
+    }
+
+    @Transactional
+    public void deleteTodo(Long todoId) {
+        GoalTodo todo = findTodo(todoId);
+        todo.getGoal().removeTodo(todo);
+    }
+
+    private GoalTodo findTodo(Long id) {
+        return todoRepository.findById(id).orElseThrow(() -> new BusinessException(ErrorCode.GOAL_NOT_FOUND));
     }
 
     private Goal findById(Long id) {

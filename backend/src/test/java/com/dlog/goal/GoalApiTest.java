@@ -82,6 +82,35 @@ class GoalApiTest {
     }
 
     @Test
+    void 세부_할일_추가_체크_수정_삭제_목표를_지우면_함께_삭제() throws Exception {
+        Integer goal = add("{\"year\":2026,\"title\":\"공부\"}");
+
+        mvc.perform(post("/api/goals/" + goal + "/todos").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\" 자격증 따기 \"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.todos.length()").value(1))
+                .andExpect(jsonPath("$.todos[0].title").value("자격증 따기"))
+                .andExpect(jsonPath("$.todos[0].done").value(false));
+        String body = mvc.perform(post("/api/goals/" + goal + "/todos").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"전공 공부하기\"}"))
+                .andExpect(jsonPath("$.todos[1].title").value("전공 공부하기")) // 맨 아래에 붙는다
+                .andReturn().getResponse().getContentAsString();
+        Integer todo = JsonPath.read(body, "$.todos[0].id");
+
+        mvc.perform(patch("/api/goals/todos/" + todo + "/done").contentType(MediaType.APPLICATION_JSON).content("{\"done\":true}"))
+                .andExpect(jsonPath("$.todos[0].done").value(true))
+                .andExpect(jsonPath("$.done").value(false)); // 목표 달성 여부는 따로
+        mvc.perform(put("/api/goals/todos/" + todo).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"정처기 따기\"}"))
+                .andExpect(jsonPath("$.todos[0].title").value("정처기 따기"));
+
+        mvc.perform(delete("/api/goals/todos/" + todo)).andExpect(status().isNoContent());
+        mvc.perform(get("/api/goals").param("year", "2026"))
+                .andExpect(jsonPath("$[0].todos.length()").value(1))
+                .andExpect(jsonPath("$[0].todos[0].title").value("전공 공부하기"));
+
+        mvc.perform(delete("/api/goals/" + goal)).andExpect(status().isNoContent());
+    }
+
+    @Test
     void 빈_제목은_400() throws Exception {
         mvc.perform(post("/api/goals").contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"  \"}"))
                 .andExpect(status().isBadRequest());

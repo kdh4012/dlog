@@ -1784,11 +1784,11 @@ button.goal-check:not(:disabled):hover {
   opacity: 0.7;
 }
 
-.goal-row.dragging {
+.goal-item.dragging {
   opacity: 0.4;
 }
 
-.goal-row.drag-over {
+.goal-item.drag-over {
   box-shadow: inset 0 2px 0 var(--accent);
 }
 
@@ -1911,6 +1911,142 @@ button.goal-delete:not(:disabled):hover {
 
   .goal-move {
     display: flex;
+  }
+
+  button.goal-todo-add,
+  button.goal-todo-add:not(:disabled):hover,
+  button.goal-todo-delete,
+  button.goal-todo-delete:not(:disabled):hover {
+    opacity: 0.6;
+  }
+}
+
+/* ---------- 목표의 세부 할 일 ---------- */
+/* 목표 줄의 '+ 할 일' (데스크톱은 마우스를 올렸을 때만) */
+button.goal-todo-add,
+button.goal-todo-add:not(:disabled):hover {
+  flex: none;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.goal-row:hover button.goal-todo-add,
+button.goal-todo-add:focus-visible {
+  opacity: 1;
+}
+
+button.goal-todo-add:not(:disabled):hover {
+  background: var(--surface);
+  color: var(--accent);
+  opacity: 1;
+}
+
+/* 목표 번호 배지 아래로 들여쓴 작은 목록 */
+.goal-todos {
+  margin: 0 0 6px;
+  padding: 0 0 0 70px;
+  list-style: none;
+}
+
+.goal-todo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+
+button.goal-todo-check,
+button.goal-todo-check:not(:disabled):hover {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid var(--muted);
+  border-radius: 5px;
+  background: none;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+button.goal-todo-check:not(:disabled):hover {
+  border-color: #22a06b;
+}
+
+.goal-todo.done button.goal-todo-check,
+.goal-todo.done button.goal-todo-check:not(:disabled):hover {
+  border-color: #22a06b;
+  background: #22a06b;
+}
+
+button.goal-todo-title,
+button.goal-todo-title:not(:disabled):hover {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--fg-2);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.goal-todo.done button.goal-todo-title,
+.goal-todo.done button.goal-todo-title:not(:disabled):hover {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.goal-todo-edit,
+.goal-todo-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 0.9rem;
+}
+
+.goal-todo-form {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+button.goal-todo-delete,
+button.goal-todo-delete:not(:disabled):hover {
+  flex: none;
+  padding: 0 6px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 1rem;
+  opacity: 0;
+}
+
+.goal-todo:hover button.goal-todo-delete,
+button.goal-todo-delete:focus-visible {
+  opacity: 1;
+}
+
+button.goal-todo-delete:not(:disabled):hover {
+  color: var(--danger);
+}
+
+@media (max-width: 640px) {
+  .goal-todos {
+    padding-left: 44px;
   }
 }
 

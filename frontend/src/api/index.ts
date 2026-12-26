@@ -42,6 +42,11 @@ export const goalApi = {
   /** 그 해 목표 id 전체를 보여줄 순서대로 */
   reorder: (year: number, ids: number[]) => http.put<Goal[]>('/goals/order', { year, ids }),
   remove: (id: number) => http.delete(`/goals/${id}`),
+  // 세부 할 일: 바뀐 목표 하나를 통째로 돌려준다
+  addTodo: (goalId: number, title: string) => http.post<Goal>(`/goals/${goalId}/todos`, { title }),
+  updateTodo: (todoId: number, title: string) => http.put<Goal>(`/goals/todos/${todoId}`, { title }),
+  setTodoDone: (todoId: number, done: boolean) => http.patch<Goal>(`/goals/todos/${todoId}/done`, { done }),
+  removeTodo: (todoId: number) => http.delete(`/goals/todos/${todoId}`),
 }
 
 export const diaryApi = {

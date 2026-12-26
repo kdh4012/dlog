@@ -13,12 +13,21 @@ export interface Resolution {
 }
 
 /** 한 해의 목표 */
+/** 목표 아래의 세부 할 일 */
+export interface GoalTodo {
+  id: number
+  title: string
+  done: boolean
+}
+
 export interface Goal {
   id: number
   year: number
   title: string
   /** 달성했는지 */
   done: boolean
+  /** 세부 할 일 (정한 순서대로) */
+  todos: GoalTodo[]
 }
 
 export interface DiarySummary {

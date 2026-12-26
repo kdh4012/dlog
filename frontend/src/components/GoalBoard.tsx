@@ -1,7 +1,7 @@
 import { useState, type DragEvent, type FormEvent, type KeyboardEvent } from 'react'
 import { goalApi } from '../api'
 import { ApiError } from '../api/client'
-import type { Goal } from '../api/types'
+import type { Goal, GoalTodo } from '../api/types'
 import { useAsync } from '../utils/useAsync'
 import { ErrorMessage, Loading } from './Status'
 
@@ -20,11 +20,85 @@ interface RowProps {
   onToggleDone: () => void
   onMove: (delta: -1 | 1) => void
   onChanged: () => void
+  /** 세부 할 일이 바뀐 목표 (서버 응답) 로 목록의 해당 목표만 바꾼다 */
+  onGoalUpdated: (goal: Goal) => void
   // 드래그 (데스크톱)
   onDragStart: () => void
   onDragOver: (e: DragEvent) => void
   onDrop: () => void
   onDragEnd: () => void
+}
+
+/** 세부 할 일 한 줄: 체크, 눌러서 수정(Enter 저장·Esc 취소), × 삭제 */
+function TodoRow({ todo, onUpdated, onRemoved }: { todo: GoalTodo; onUpdated: (g: Goal) => void; onRemoved: () => void }) {
+  const [editing, setEditing] = useState(false)
+  const [title, setTitle] = useState(todo.title)
+
+  const run = async (call: () => Promise<Goal>) => {
+    try {
+      onUpdated(await call())
+    } catch (err) {
+      alert(errorText(err))
+    }
+  }
+
+  const save = async () => {
+    const next = title.trim()
+    setEditing(false)
+    if (!next || next === todo.title) {
+      setTitle(todo.title)
+      return
+    }
+    await run(() => goalApi.updateTodo(todo.id, next))
+  }
+
+  const handleDelete = async () => {
+    try {
+      await goalApi.removeTodo(todo.id)
+      onRemoved()
+    } catch (err) {
+      alert(errorText(err))
+    }
+  }
+
+  return (
+    <li className={`goal-todo${todo.done ? ' done' : ''}`}>
+      <button
+        type="button"
+        className="goal-todo-check"
+        onClick={() => run(() => goalApi.setTodoDone(todo.id, !todo.done))}
+        aria-pressed={todo.done}
+        aria-label={todo.done ? '완료 취소' : '완료 표시'}
+      >
+        {todo.done ? '✓' : ''}
+      </button>
+      {editing ? (
+        <input
+          className="goal-todo-edit"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          onBlur={save}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') e.currentTarget.blur()
+            if (e.key === 'Escape') {
+              setTitle(todo.title)
+              setEditing(false)
+            }
+          }}
+          maxLength={200}
+          autoFocus
+          aria-label="할 일 수정"
+        />
+      ) : (
+        <button type="button" className="goal-todo-title" onClick={() => setEditing(true)} title="눌러서 수정">
+          {todo.title}
+        </button>
+      )}
+      <button type="button" className="goal-todo-delete" onClick={handleDelete} aria-label="할 일 삭제" title="삭제">
+        ×
+      </button>
+    </li>
+  )
 }
 
 /**
@@ -37,6 +111,21 @@ function GoalRow(p: RowProps) {
   const { goal } = p
   const [editing, setEditing] = useState(false)
   const [title, setTitle] = useState(goal.title)
+  // 세부 할 일 입력칸 (+ 할 일 을 누르면 열린다)
+  const [adding, setAdding] = useState(false)
+  const [todoDraft, setTodoDraft] = useState('')
+
+  const addTodo = async (e: FormEvent) => {
+    e.preventDefault()
+    const next = todoDraft.trim()
+    if (!next) return
+    try {
+      p.onGoalUpdated(await goalApi.addTodo(goal.id, next))
+      setTodoDraft('') // 이어서 계속 입력할 수 있게 칸은 열어 둔다
+    } catch (err) {
+      alert(errorText(err))
+    }
+  }
 
   const save = async () => {
     const next = title.trim()
@@ -68,12 +157,12 @@ function GoalRow(p: RowProps) {
     p.onChanged()
   }
 
-  const classes = ['goal-row', goal.done && 'done', p.dragging && 'dragging', p.dragOver && 'drag-over'].filter(Boolean).join(' ')
+  const itemClasses = ['goal-item', p.dragging && 'dragging', p.dragOver && 'drag-over'].filter(Boolean).join(' ')
 
   return (
     <li
-      className={classes}
-      draggable={!editing}
+      className={itemClasses}
+      draggable={!editing && !adding}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'move'
         p.onDragStart()
@@ -85,46 +174,77 @@ function GoalRow(p: RowProps) {
       }}
       onDragEnd={p.onDragEnd}
     >
-      <span className="goal-handle" aria-hidden="true" title="끌어서 순서 변경">
-        ⠿
-      </span>
-      <button
-        type="button"
-        className="goal-check"
-        onClick={p.onToggleDone}
-        aria-pressed={goal.done}
-        aria-label={goal.done ? '달성 취소' : '달성 표시'}
-        title={goal.done ? '달성 취소' : '달성 표시'}
-      >
-        {goal.done ? '✓' : p.index + 1}
-      </button>
-      {editing ? (
-        <input
-          className="goal-edit"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          onBlur={save}
-          onKeyDown={handleKey}
-          maxLength={200}
-          autoFocus
-          aria-label="목표 수정"
-        />
-      ) : (
-        <button type="button" className="goal-title" onClick={() => setEditing(true)} title="눌러서 수정">
-          {goal.title}
+      <div className={`goal-row${goal.done ? ' done' : ''}`}>
+        <span className="goal-handle" aria-hidden="true" title="끌어서 순서 변경">
+          ⠿
+        </span>
+        <button
+          type="button"
+          className="goal-check"
+          onClick={p.onToggleDone}
+          aria-pressed={goal.done}
+          aria-label={goal.done ? '달성 취소' : '달성 표시'}
+          title={goal.done ? '달성 취소' : '달성 표시'}
+        >
+          {goal.done ? '✓' : p.index + 1}
         </button>
+        {editing ? (
+          <input
+            className="goal-edit"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            onBlur={save}
+            onKeyDown={handleKey}
+            maxLength={200}
+            autoFocus
+            aria-label="목표 수정"
+          />
+        ) : (
+          <button type="button" className="goal-title" onClick={() => setEditing(true)} title="눌러서 수정">
+            {goal.title}
+          </button>
+        )}
+        <button type="button" className="goal-todo-add" onClick={() => setAdding((a) => !a)} title="세부 할 일 추가">
+          + 할 일
+        </button>
+        <span className="goal-move">
+          <button type="button" onClick={() => p.onMove(-1)} disabled={p.isFirst} aria-label="위로">
+            ▲
+          </button>
+          <button type="button" onClick={() => p.onMove(1)} disabled={p.isLast} aria-label="아래로">
+            ▼
+          </button>
+        </span>
+        <button type="button" className="goal-delete" onClick={handleDelete} aria-label="삭제" title="삭제">
+          ×
+        </button>
+      </div>
+
+      {(goal.todos.length > 0 || adding) && (
+        <ul className="goal-todos">
+          {goal.todos.map((t) => (
+            <TodoRow key={t.id} todo={t} onUpdated={p.onGoalUpdated} onRemoved={p.onChanged} />
+          ))}
+          {adding && (
+            <li className="goal-todo">
+              <form className="goal-todo-form" onSubmit={addTodo}>
+                <input
+                  value={todoDraft}
+                  onChange={(e) => setTodoDraft(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Escape' && setAdding(false)}
+                  placeholder="할 일 입력 후 Enter"
+                  maxLength={200}
+                  autoFocus
+                  aria-label="새 할 일"
+                />
+                <button type="button" className="link" onClick={() => setAdding(false)}>
+                  닫기
+                </button>
+              </form>
+            </li>
+          )}
+        </ul>
       )}
-      <span className="goal-move">
-        <button type="button" onClick={() => p.onMove(-1)} disabled={p.isFirst} aria-label="위로">
-          ▲
-        </button>
-        <button type="button" onClick={() => p.onMove(1)} disabled={p.isLast} aria-label="아래로">
-          ▼
-        </button>
-      </span>
-      <button type="button" className="goal-delete" onClick={handleDelete} aria-label="삭제" title="삭제">
-        ×
-      </button>
     </li>
   )
 }
@@ -177,7 +297,13 @@ export default function GoalBoard() {
   const saveOrder = async (next: Goal[]) => {
     setLocal({ year, items: next })
     try {
-      setLocal({ year, items: await goalApi.reorder(year, next.map((g) => g.id)) })
+      setLocal({
+        year,
+        items: await goalApi.reorder(
+          year,
+          next.map((g) => g.id),
+        ),
+      })
     } catch (err) {
       setError(errorText(err))
       reload()
@@ -257,6 +383,7 @@ export default function GoalBoard() {
             onToggleDone={() => toggleDone(g)}
             onMove={(d) => move(i, d)}
             onChanged={reload}
+            onGoalUpdated={(updated) => setLocal({ year, items: list.map((x) => (x.id === updated.id ? updated : x)) })}
             onDragStart={() => setDragId(g.id)}
             onDragOver={(e) => {
               if (dragId === null) return
@@ -274,7 +401,13 @@ export default function GoalBoard() {
       {goals.data && list.length === 0 && <p className="goal-empty">아직 등록한 목표가 없습니다.</p>}
 
       <form className="goal-add" onSubmit={handleAdd}>
-        <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="새 목표 입력 후 Enter" maxLength={200} aria-label="새 목표" />
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="새 목표 입력 후 Enter"
+          maxLength={200}
+          aria-label="새 목표"
+        />
         <button type="submit" disabled={!draft.trim()}>
           추가
         </button>

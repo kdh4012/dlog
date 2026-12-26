@@ -4,6 +4,7 @@ import com.dlog.goal.dto.GoalDoneRequest;
 import com.dlog.goal.dto.GoalOrderRequest;
 import com.dlog.goal.dto.GoalRequest;
 import com.dlog.goal.dto.GoalResponse;
+import com.dlog.goal.dto.GoalTodoRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -62,5 +63,29 @@ public class GoalController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         goalService.delete(id);
+    }
+
+    // ---------- 세부 할 일 ----------
+
+    @PostMapping("/{id}/todos")
+    @ResponseStatus(HttpStatus.CREATED)
+    public GoalResponse addTodo(@PathVariable Long id, @Valid @RequestBody GoalTodoRequest request) {
+        return goalService.addTodo(id, request);
+    }
+
+    @PutMapping("/todos/{todoId}")
+    public GoalResponse updateTodo(@PathVariable Long todoId, @Valid @RequestBody GoalTodoRequest request) {
+        return goalService.updateTodo(todoId, request);
+    }
+
+    @PatchMapping("/todos/{todoId}/done")
+    public GoalResponse changeTodoDone(@PathVariable Long todoId, @Valid @RequestBody GoalDoneRequest request) {
+        return goalService.changeTodoDone(todoId, request.done());
+    }
+
+    @DeleteMapping("/todos/{todoId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteTodo(@PathVariable Long todoId) {
+        goalService.deleteTodo(todoId);
     }
 }
