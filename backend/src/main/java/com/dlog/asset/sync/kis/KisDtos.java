@@ -19,17 +19,8 @@ final class KisDtos {
             @JsonProperty("msg1") String msg1,
             @JsonProperty("ctx_area_fk100") String ctxFk,
             @JsonProperty("ctx_area_nk100") String ctxNk,
-            List<DomesticItem> output1,
-            /* 계좌 합계 (한 건) */ List<DomesticSummary> output2
+            List<DomesticItem> output1
     ) implements KisApiClient.Result {
-    }
-
-    /** 국내 잔고 합계: 예수금 */
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    record DomesticSummary(
-            /* 예수금 총액 */ @JsonProperty("dnca_tot_amt") String depositTotal,
-            /* D+2 예수금 (매매 결제 반영) */ @JsonProperty("prvs_rcdl_excc_amt") String depositSettled
-    ) {
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

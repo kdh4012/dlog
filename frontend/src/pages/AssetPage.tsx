@@ -67,9 +67,8 @@ const isBroker = (a: Asset) => a.source === 'TOSS' || a.source === 'KIS'
 
 const groupAssets = (assets: Asset[]): Group[] => {
   const defs: [string, string, (a: Asset) => boolean][] = [
-    ['stock-us', '해외주식', (a) => isBroker(a) && a.assetType !== 'CASH' && a.currency !== 'KRW'],
-    ['stock-kr', '국내주식', (a) => isBroker(a) && a.assetType !== 'CASH' && a.currency === 'KRW'],
-    ['cash', '예수금', (a) => isBroker(a) && a.assetType === 'CASH'],
+    ['stock-us', '해외주식', (a) => isBroker(a) && a.currency !== 'KRW'],
+    ['stock-kr', '국내주식', (a) => isBroker(a) && a.currency === 'KRW'],
     ['upbit', '가상자산', (a) => a.source === 'UPBIT'],
     ['gold', '금', (a) => a.source === 'GOLD'],
     ['etc', '기타', (a) => a.source === 'MANUAL'],
@@ -86,7 +85,6 @@ const groupAssets = (assets: Asset[]): Group[] => {
 /** 주식은 '259주', 코인은 '0.015 BTC', 금은 '12.5g' */
 const quantityText = (a: Asset) => {
   if (a.source === 'GOLD') return `${formatNumber(a.quantity)}g`
-  if (a.assetType === 'CASH') return a.account ?? '' // 예수금은 수량 대신 계좌
   return a.assetType === 'CRYPTO' ? `${formatNumber(a.quantity)} ${a.ticker ?? ''}`.trim() : `${formatNumber(a.quantity)}주`
 }
 

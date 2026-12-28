@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * 한국투자증권 보유 주식 조회 (국내·미국). 주문 API 는 호출하지 않는다.
@@ -76,9 +75,6 @@ public class KisHoldingProvider implements HoldingProvider {
             KisApiClient.Page<KisDtos.DomesticBalance> res = api.get("한국투자 국내 잔고 조회",
                     "/uapi/domestic-stock/v1/trading/inquire-balance", "TTTC8434R", page == 0 ? "" : "N",
                     params, KisDtos.DomesticBalance.class);
-            if (page == 0) {
-                cash(account, res.body()).ifPresent(result::add);
-            }
             for (KisDtos.DomesticItem item : nullSafe(res.body().output1())) {
                 BigDecimal qty = number(item.quantity());
                 if (qty.signum() <= 0) {
@@ -130,25 +126,6 @@ public class KisHoldingProvider implements HoldingProvider {
             nk = blankToEmpty(res.body().ctxNk());
         }
         return result;
-    }
-
-    /**
-     * 계좌의 원화 예수금 (주식 없이 현금만 있는 계좌도 보이도록). D+2 예수금이 있으면 그것을, 없으면 예수금 총액을 쓴다.
-     * 0원이면 넣지 않는다.
-     */
-    private static Optional<SyncedHolding> cash(KisProperties.Account account, KisDtos.DomesticBalance body) {
-        List<KisDtos.DomesticSummary> summary = nullSafe(body.output2());
-        if (summary.isEmpty()) {
-            return Optional.empty();
-        }
-        KisDtos.DomesticSummary s = summary.get(0);
-        BigDecimal amount = s.depositSettled() != null && !s.depositSettled().isBlank()
-                ? number(s.depositSettled()) : number(s.depositTotal());
-        if (amount.signum() <= 0) {
-            return Optional.empty();
-        }
-        return Optional.of(new SyncedHolding(AssetType.CASH, "예수금", "KRW-CASH", account.label(),
-                BigDecimal.ONE, amount, amount, Currency.KRW));
     }
 
     private static <T> List<T> nullSafe(List<T> list) {
