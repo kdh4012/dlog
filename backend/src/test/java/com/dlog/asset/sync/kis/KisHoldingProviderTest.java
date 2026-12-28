@@ -45,7 +45,7 @@ class KisHoldingProviderTest {
                      "output1":[
                        {"pdno":"005930","prdt_name":"삼성전자","hldg_qty":"10","pchs_avg_pric":"70000.0000","prpr":"75000"},
                        {"pdno":"000660","prdt_name":"SK하이닉스","hldg_qty":"0","pchs_avg_pric":"0","prpr":"200000"}
-                     ],"output2":[{}]}""");
+                     ],"output2":[{"dnca_tot_amt":"60000","prvs_rcdl_excc_amt":"50031"}]}""");
         });
     }
 
@@ -64,11 +64,14 @@ class KisHoldingProviderTest {
 
         List<SyncedHolding> holdings = provider("46479939-01").fetchHoldings();
 
-        assertThat(holdings).extracting(SyncedHolding::ticker).containsExactly("005930", "SOXL");
-        assertThat(holdings.get(0).currency()).isEqualTo(Currency.KRW);
-        assertThat(holdings.get(0).currentPrice()).isEqualByComparingTo("75000");
-        assertThat(holdings.get(1).currency()).isEqualTo(Currency.USD);
-        assertThat(holdings.get(1).account()).isEqualTo("한국투자 ··9939-01");
+        // 예수금(D+2)이 먼저, 그다음 국내·미국 주식
+        assertThat(holdings).extracting(SyncedHolding::ticker).containsExactly("KRW-CASH", "005930", "SOXL");
+        assertThat(holdings.get(0).assetType()).isEqualTo(com.dlog.asset.AssetType.CASH);
+        assertThat(holdings.get(0).currentPrice()).isEqualByComparingTo("50031");
+        assertThat(holdings.get(1).currency()).isEqualTo(Currency.KRW);
+        assertThat(holdings.get(1).currentPrice()).isEqualByComparingTo("75000");
+        assertThat(holdings.get(2).currency()).isEqualTo(Currency.USD);
+        assertThat(holdings.get(2).account()).isEqualTo("한국투자 ··9939-01");
         assertThat(trIds).containsExactly("TTTC8434R", "TTTS3012R");
         assertThat(server.requests.get(1)).contains("CANO=46479939").contains("ACNT_PRDT_CD=01");
         // 토큰은 한 번만 발급
@@ -80,7 +83,7 @@ class KisHoldingProviderTest {
         tokenRoute();
         domesticRoute();
 
-        assertThat(provider("43112584-22").fetchHoldings()).hasSize(1);
+        assertThat(provider("43112584-22").fetchHoldings()).hasSize(2); // 예수금 + 국내 1종목
         assertThat(server.count("GET /uapi/overseas-stock")).isZero();
     }
 
