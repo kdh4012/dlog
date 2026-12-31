@@ -11,6 +11,7 @@ import LedgerPage from './pages/LedgerPage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
 import JobApplicationEditPage from './pages/JobApplicationEditPage'
+import SchedulePage from './pages/SchedulePage'
 import StudyEditPage from './pages/StudyEditPage'
 import StudyPage from './pages/StudyPage'
 
@@ -29,6 +30,7 @@ export default function App() {
 
             {/* 관리자 전용 */}
             <Route element={<RequireAdmin />}>
+              <Route path="schedule" element={<SchedulePage />} />
               <Route path="diary" element={<DiaryListPage />} />
               <Route path="diary/new" element={<DiaryEditPage />} />
               <Route path="diary/:id" element={<DiaryDetailPage />} />

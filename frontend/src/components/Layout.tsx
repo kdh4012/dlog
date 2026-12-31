@@ -54,6 +54,7 @@ export default function Layout() {
           <NavLink to="/" end>
             홈
           </NavLink>
+          {isAdmin && <NavLink to="/schedule">일정</NavLink>}
           {isAdmin && <NavLink to="/diary">일기</NavLink>}
           {/* 자산 메뉴를 잠시 숨기려면 SHOW_ASSETS 를 false 로 (/assets 주소로는 그대로 들어갈 수 있다) */}
           {isAdmin && SHOW_ASSETS && <NavLink to="/assets">자산</NavLink>}

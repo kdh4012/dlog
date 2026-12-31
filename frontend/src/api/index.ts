@@ -1,5 +1,8 @@
 import { http } from './client'
 import type {
+  CalendarData,
+  ScheduleEvent,
+  ScheduleEventRequest,
   JobApplication,
   JobApplicationRequest,
   Asset,
@@ -113,4 +116,12 @@ export const resumeApi = {
   update: (id: number, body: ResumeItemRequest) => http.put<ResumeItem>(`/resume-items/${id}`, body),
   move: (id: number, direction: -1 | 1) => http.put<void>(`/resume-items/${id}/move?direction=${direction}`, null),
   remove: (id: number) => http.delete(`/resume-items/${id}`),
+}
+
+export const scheduleApi = {
+  /** from~to (yyyy-MM-dd, 최대 62일) */
+  calendar: (from: string, to: string) => http.get<CalendarData>(`/schedule?from=${from}&to=${to}`),
+  create: (body: ScheduleEventRequest) => http.post<ScheduleEvent>('/schedule/events', body),
+  update: (id: number, body: ScheduleEventRequest) => http.put<ScheduleEvent>(`/schedule/events/${id}`, body),
+  remove: (id: number) => http.delete(`/schedule/events/${id}`),
 }

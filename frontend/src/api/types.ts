@@ -302,3 +302,28 @@ export interface Ledger {
   /** 그 달까지 최근 12개월 (오래된 달부터) */
   trend: LedgerMonthTotal[]
 }
+
+/** 일정 하나. time 이 null 이면 하루 종일 */
+export interface ScheduleEvent {
+  id: number
+  /** yyyy-MM-dd */
+  date: string
+  /** HH:mm:ss */
+  time: string | null
+  title: string
+  memo: string
+}
+
+export interface ScheduleEventRequest {
+  date: string
+  time: string | null
+  title: string
+  memo: string
+}
+
+/** 달력 한 화면: 일정 + 진행 중인 지원 마감일 + 일기 쓴 날 */
+export interface CalendarData {
+  events: ScheduleEvent[]
+  deadlines: { applicationId: number; date: string; company: string }[]
+  diaries: { diaryId: number; date: string }[]
+}

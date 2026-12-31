@@ -62,6 +62,7 @@ class DlogApiTest {
         mvc.perform(get("/api/resolution")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/assets/memo")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/job-applications")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/schedule").param("from", "2031-01-01").param("to", "2031-01-31")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/assets/history")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/diary/1")).andExpect(status().isUnauthorized());
         mvc.perform(post("/api/diary")

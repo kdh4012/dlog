@@ -2688,3 +2688,377 @@ button.memo-btn:not(:disabled):hover {
     grid-row: 2;
   }
 }
+
+/* ---------- 일정 (달력) ---------- */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.cal-nav h2 {
+  min-width: 120px;
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.cal-nav button.secondary {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.cal-head {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cal-head.sun,
+.cal-day.sun .cal-num {
+  color: #e5484d;
+}
+
+.cal-head.sat,
+.cal-day.sat .cal-num {
+  color: #3b82f6;
+}
+
+button.cal-day,
+button.cal-day:not(:disabled):hover {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 6px;
+  border: none;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--surface);
+  color: var(--fg);
+  font-weight: 500;
+  text-align: left;
+}
+
+button.cal-day:nth-child(7n) {
+  border-right: none;
+}
+
+button.cal-day:not(:disabled):hover {
+  background: var(--subtle);
+}
+
+button.cal-day.other {
+  opacity: 0.4;
+}
+
+button.cal-day.selected,
+button.cal-day.selected:not(:disabled):hover {
+  background: var(--accent-soft);
+}
+
+.cal-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 오늘: 날짜 숫자에 동그라미 */
+.cal-day.today .cal-num {
+  align-self: flex-start;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg) !important;
+}
+
+/* 일기 쓴 날: 숫자 옆 작은 초록 점 */
+.cal-diary-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #22a06b;
+}
+
+.cal-labels {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cal-label {
+  overflow: hidden;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-label.event {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cal-label.deadline {
+  background: rgba(229, 72, 77, 0.12);
+  color: #d63a40;
+}
+
+.cal-more {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+/* 좁은 화면에서만 쓰는 점 */
+.cal-dots {
+  display: none;
+  gap: 3px;
+}
+
+.cal-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.cal-dots i.event {
+  background: var(--accent);
+}
+
+.cal-dots i.deadline {
+  background: #e5484d;
+}
+
+/* 고른 날 */
+.cal-day-panel {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.cal-day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cal-day-head h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.cal-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cal-items > li + li {
+  border-top: 1px solid var(--border);
+}
+
+button.cal-item,
+button.cal-item:not(:disabled):hover,
+a.cal-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, auto) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  width: 100%;
+  padding: 10px 2px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: var(--fg);
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+}
+
+button.cal-item:not(:disabled):hover,
+a.cal-item:hover {
+  background: var(--subtle);
+}
+
+.cal-item-time {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-item.deadline .cal-item-time {
+  color: #d63a40;
+  font-weight: 700;
+}
+
+.cal-item.diary .cal-item-time {
+  color: #1a8a5a;
+  font-weight: 700;
+}
+
+.cal-item-title {
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-item-memo {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.cal-empty {
+  padding: 10px 2px;
+  color: var(--muted);
+}
+
+.cal-form {
+  display: grid;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  button.cal-day,
+  button.cal-day:not(:disabled):hover {
+    min-height: 54px;
+    padding: 5px 3px;
+    align-items: center;
+  }
+
+  .cal-labels {
+    display: none;
+  }
+
+  .cal-dots {
+    display: flex;
+  }
+
+  .cal-day.today .cal-num {
+    align-self: center;
+  }
+
+  .cal-day-panel {
+    padding: 14px;
+  }
+
+  button.cal-item,
+  button.cal-item:not(:disabled):hover,
+  a.cal-item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .cal-item-memo {
+    display: none;
+  }
+}
+
+/* ---------- 홈: 다가오는 일정 ---------- */
+.upcoming {
+  margin-top: 20px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+
+.upcoming-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.upcoming-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.upcoming-head .link {
+  color: var(--muted);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.upcoming-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.upcoming-list > li {
+  display: grid;
+  grid-template-columns: 104px 64px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 10px;
+  padding: 7px 0;
+  font-size: 0.92rem;
+}
+
+.upcoming-day {
+  color: var(--fg-2);
+  font-weight: 600;
+}
+
+.upcoming-when {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.upcoming-list > li.deadline .upcoming-when {
+  color: #d63a40;
+  font-weight: 700;
+}
+
+.upcoming-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.upcoming-more,
+.upcoming-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+@media (max-width: 640px) {
+  .upcoming {
+    padding: 16px 14px;
+  }
+
+  .upcoming-list > li {
+    grid-template-columns: 88px 52px minmax(0, 1fr);
+    font-size: 0.88rem;
+  }
+}

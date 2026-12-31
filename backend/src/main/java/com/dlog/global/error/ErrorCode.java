@@ -19,6 +19,7 @@ public enum ErrorCode {
     GOAL_NOT_FOUND(HttpStatus.NOT_FOUND, "목표를 찾을 수 없습니다."),
     STUDY_CARD_NOT_FOUND(HttpStatus.NOT_FOUND, "학습 카드를 찾을 수 없습니다."),
     JOB_APPLICATION_NOT_FOUND(HttpStatus.NOT_FOUND, "지원 기록을 찾을 수 없습니다."),
+    SCHEDULE_EVENT_NOT_FOUND(HttpStatus.NOT_FOUND, "일정을 찾을 수 없습니다."),
     RESUME_ITEM_NOT_FOUND(HttpStatus.NOT_FOUND, "지원서 정보 항목을 찾을 수 없습니다."),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "서버 오류가 발생했습니다.");
 
