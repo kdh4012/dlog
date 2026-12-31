@@ -7,6 +7,6 @@ import java.util.List;
 
 public interface ScheduleEventRepository extends JpaRepository<ScheduleEvent, Long> {
 
-    /** 날짜순, 같은 날은 하루 종일 → 이른 시각 순 */
-    List<ScheduleEvent> findAllByDateBetweenOrderByDateAscTimeAscIdAsc(LocalDate from, LocalDate to);
+    /** 기간 안의 일정 (정렬은 서비스에서: 날짜 → 종일 → 이른 시각) */
+    List<ScheduleEvent> findAllByDateBetween(LocalDate from, LocalDate to);
 }

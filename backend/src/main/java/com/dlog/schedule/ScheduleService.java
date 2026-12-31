@@ -34,7 +34,11 @@ public class ScheduleService {
         if (to.isBefore(from) || from.plusDays(MAX_DAYS).isBefore(to)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
-        var events = repository.findAllByDateBetweenOrderByDateAscTimeAscIdAsc(from, to).stream()
+        // 시각 없는(종일) 일정이 그날 맨 위. DB 마다 NULL 정렬 위치가 달라 정렬은 여기서 한다
+        var events = repository.findAllByDateBetween(from, to).stream()
+                .sorted(Comparator.comparing(ScheduleEvent::getDate)
+                        .thenComparing(ScheduleEvent::getTime, Comparator.nullsFirst(Comparator.naturalOrder()))
+                        .thenComparing(ScheduleEvent::getId))
                 .map(EventResponse::from).toList();
         var deadlines = applicationRepository.findAllByDeadlineBetween(from, to).stream()
                 // 탈락·취소는 끝난 지원이라 달력에 띄우지 않는다
