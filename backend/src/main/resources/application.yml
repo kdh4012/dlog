@@ -51,6 +51,9 @@ dlog:
   # 금 현물 시세 (공공데이터포털 '금융위원회_일반상품시세정보' 일반 인증키). 없으면 매입 단가로 평가
   gold:
     api-key: ${GOLD_PRICE_API_KEY:}
+  # 공휴일 (공공데이터포털 '한국천문연구원_특일 정보'). 따로 주지 않으면 금 시세와 같은 포털 키를 쓴다
+  holiday:
+    api-key: ${HOLIDAY_API_KEY:${GOLD_PRICE_API_KEY:}}
   sync:
     interval: ${ASSET_SYNC_INTERVAL:PT10M}
   # 원화·달러 환산용 환율 (ECB 고시, 키 불필요). 1시간 캐시

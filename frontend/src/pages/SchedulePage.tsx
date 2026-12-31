@@ -36,11 +36,12 @@ export default function SchedulePage() {
 
   const { start, end } = gridRange(view.year, view.month)
   const cal = useAsync(() => scheduleApi.calendar(start, end), [start, end])
-  const data: CalendarData = cal.data ?? { events: [], deadlines: [], diaries: [] }
+  const data: CalendarData = cal.data ?? { events: [], deadlines: [], diaries: [], holidays: [] }
 
   const eventsOn = (d: string) => data.events.filter((e) => e.date === d)
   const deadlinesOn = (d: string) => data.deadlines.filter((x) => x.date === d)
   const diaryOn = (d: string) => data.diaries.find((x) => x.date === d)
+  const holidaysOn = (d: string) => data.holidays.filter((x) => x.date === d)
 
   const shiftMonth = (delta: number) => {
     const index = view.year * 12 + (view.month - 1) + delta
@@ -126,7 +127,9 @@ export default function SchedulePage() {
         {days.map((d, i) => {
           const evs = eventsOn(d)
           const dls = deadlinesOn(d)
+          const hols = holidaysOn(d)
           const labels = [
+            ...hols.map((h) => ({ key: `h${h.name}`, text: h.name, kind: 'holiday' })),
             ...evs.map((e) => ({ key: `e${e.id}`, text: e.title, kind: 'event' })),
             ...dls.map((x) => ({ key: `d${x.applicationId}`, text: `${x.company} 마감`, kind: 'deadline' })),
           ]
@@ -135,7 +138,7 @@ export default function SchedulePage() {
             !d.startsWith(monthPrefix) && 'other',
             d === today && 'today',
             d === selected && 'selected',
-            i % 7 === 0 && 'sun',
+            (i % 7 === 0 || hols.length > 0) && 'sun',
             i % 7 === 6 && 'sat',
           ]
             .filter(Boolean)
@@ -212,6 +215,14 @@ export default function SchedulePage() {
           </form>
         ) : (
           <ul className="cal-items">
+            {holidaysOn(selected).map((h) => (
+              <li key={`h${h.name}`}>
+                <span className="cal-item holiday">
+                  <span className="cal-item-time">공휴일</span>
+                  <span className="cal-item-title">{h.name}</span>
+                </span>
+              </li>
+            ))}
             {eventsOn(selected).map((e) => (
               <li key={e.id}>
                 <button type="button" className="cal-item" onClick={() => edit(e)}>
@@ -237,9 +248,10 @@ export default function SchedulePage() {
                 </Link>
               </li>
             )}
-            {eventsOn(selected).length === 0 && deadlinesOn(selected).length === 0 && !diaryOn(selected) && (
-              <li className="cal-empty">일정이 없습니다.</li>
-            )}
+            {holidaysOn(selected).length === 0 &&
+              eventsOn(selected).length === 0 &&
+              deadlinesOn(selected).length === 0 &&
+              !diaryOn(selected) && <li className="cal-empty">일정이 없습니다.</li>}
           </ul>
         )}
       </section>

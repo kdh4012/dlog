@@ -3062,3 +3062,28 @@ a.cal-item:hover {
     font-size: 0.88rem;
   }
 }
+
+/* 공휴일: 달력 칸 라벨·고른 날·홈 카드 */
+.cal-label.holiday {
+  padding-left: 0;
+  background: none;
+  color: #e5484d;
+}
+
+.cal-dots i.holiday {
+  display: none; /* 좁은 화면은 빨간 날짜 숫자로 충분 */
+}
+
+.cal-item.holiday {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: 12px;
+  padding: 10px 2px;
+  font-size: 0.93rem;
+}
+
+.cal-item.holiday .cal-item-time,
+.upcoming-list > li.holiday .upcoming-when {
+  color: #e5484d;
+  font-weight: 700;
+}

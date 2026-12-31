@@ -37,7 +37,12 @@ public final class ScheduleDtos {
     public record DiaryDay(Long diaryId, LocalDate date) {
     }
 
+    /** 공휴일 (대체공휴일 포함) */
+    public record Holiday(LocalDate date, String name) {
+    }
+
     /** 기간 안의 일정 + 자동으로 함께 보여줄 날짜들 */
-    public record CalendarResponse(List<EventResponse> events, List<Deadline> deadlines, List<DiaryDay> diaries) {
+    public record CalendarResponse(List<EventResponse> events, List<Deadline> deadlines, List<DiaryDay> diaries,
+                                   List<Holiday> holidays) {
     }
 }

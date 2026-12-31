@@ -11,6 +11,14 @@ export default function UpcomingCard() {
   if (!cal.data) return null
 
   const items = [
+    ...cal.data.holidays.map((h) => ({
+      key: `h${h.date}${h.name}`,
+      date: h.date,
+      sort: `${h.date} 00`,
+      when: '공휴일',
+      text: h.name,
+      kind: 'holiday',
+    })),
     ...cal.data.events.map((e) => ({
       key: `e${e.id}`,
       date: e.date,

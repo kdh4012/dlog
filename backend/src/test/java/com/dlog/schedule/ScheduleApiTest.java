@@ -55,7 +55,8 @@ class ScheduleApiTest {
                 .andExpect(jsonPath("$.events[1].title").value("하루 종일")) // 시각 없음이 먼저
                 .andExpect(jsonPath("$.events[2].title").value("면접"))
                 .andExpect(jsonPath("$.deadlines").isArray())
-                .andExpect(jsonPath("$.diaries").isArray());
+                .andExpect(jsonPath("$.diaries").isArray())
+                .andExpect(jsonPath("$.holidays").isArray()); // 테스트에는 키가 없어 비어 있다
 
         mvc.perform(put("/api/schedule/events/" + late).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"date\":\"2031-03-11\",\"time\":\"14:00\",\"title\":\"2차 면접\",\"memo\":\"판교\"}"))

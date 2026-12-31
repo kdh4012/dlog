@@ -28,8 +28,9 @@ public class ScheduleService {
     private final ScheduleEventRepository repository;
     private final JobApplicationRepository applicationRepository;
     private final DiaryRepository diaryRepository;
+    private final HolidayClient holidayClient;
 
-    /** from~to (둘 다 포함) 의 일정, 진행 중인 지원 마감일, 일기 쓴 날 */
+    /** from~to (둘 다 포함) 의 일정, 진행 중인 지원 마감일, 일기 쓴 날, 공휴일 */
     public CalendarResponse getCalendar(LocalDate from, LocalDate to) {
         if (to.isBefore(from) || from.plusDays(MAX_DAYS).isBefore(to)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
@@ -49,7 +50,10 @@ public class ScheduleService {
         var diaries = diaryRepository.findAllByEntryDateBetween(from, to).stream()
                 .map(d -> new DiaryDay(d.getId(), d.getEntryDate()))
                 .toList();
-        return new CalendarResponse(events, deadlines, diaries);
+        var holidays = holidayClient.between(from, to).stream()
+                .map(h -> new ScheduleDtos.Holiday(h.date(), h.name()))
+                .toList();
+        return new CalendarResponse(events, deadlines, diaries, holidays);
     }
 
     @Transactional

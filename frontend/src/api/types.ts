@@ -326,4 +326,6 @@ export interface CalendarData {
   events: ScheduleEvent[]
   deadlines: { applicationId: number; date: string; company: string }[]
   diaries: { diaryId: number; date: string }[]
+  /** 공휴일 (대체공휴일 포함). 공휴일 API 를 못 쓰면 빈 배열 */
+  holidays: { date: string; name: string }[]
 }
