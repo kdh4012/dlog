@@ -70,6 +70,22 @@ class ScheduleApiTest {
     }
 
     @Test
+    void 기간_일정은_일부만_걸쳐도_조회되고_마지막날이_앞서면_하루_일정() throws Exception {
+        // 3/28~4/3 접수 기간: 4월 달력에도 보인다
+        create("{\"date\":\"2031-03-28\",\"endDate\":\"2031-04-03\",\"title\":\"접수\"}");
+        Integer one = create("{\"date\":\"2031-04-10\",\"endDate\":\"2031-04-09\",\"title\":\"하루\"}");
+
+        mvc.perform(get("/api/schedule").param("from", "2031-04-01").param("to", "2031-04-30"))
+                .andExpect(jsonPath("$.events.length()").value(2))
+                .andExpect(jsonPath("$.events[0].title").value("접수"))
+                .andExpect(jsonPath("$.events[0].endDate").value("2031-04-03"))
+                .andExpect(jsonPath("$.events[1].endDate").doesNotExist());
+        mvc.perform(get("/api/schedule").param("from", "2031-04-04").param("to", "2031-04-08"))
+                .andExpect(jsonPath("$.events.length()").value(0));
+        mvc.perform(delete("/api/schedule/events/" + one)).andExpect(status().isNoContent());
+    }
+
+    @Test
     void 기간이_거꾸로거나_너무_길면_400() throws Exception {
         mvc.perform(get("/api/schedule").param("from", "2031-03-31").param("to", "2031-03-01"))
                 .andExpect(status().isBadRequest());

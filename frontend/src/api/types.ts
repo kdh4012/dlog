@@ -306,8 +306,10 @@ export interface Ledger {
 /** 일정 하나. time 이 null 이면 하루 종일 */
 export interface ScheduleEvent {
   id: number
-  /** yyyy-MM-dd */
+  /** yyyy-MM-dd (기간 일정이면 첫날) */
   date: string
+  /** 기간 일정의 마지막 날. 하루 일정이면 null */
+  endDate: string | null
   /** HH:mm:ss */
   time: string | null
   title: string
@@ -316,6 +318,7 @@ export interface ScheduleEvent {
 
 export interface ScheduleEventRequest {
   date: string
+  endDate: string | null
   time: string | null
   title: string
   memo: string

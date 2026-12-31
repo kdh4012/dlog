@@ -2982,87 +2982,6 @@ a.cal-item:hover {
   }
 }
 
-/* ---------- 홈: 다가오는 일정 ---------- */
-.upcoming {
-  margin-top: 20px;
-  padding: 20px 24px;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-}
-
-.upcoming-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-}
-
-.upcoming-head h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
-.upcoming-head .link {
-  color: var(--muted);
-  font-size: 0.88rem;
-  text-decoration: none;
-}
-
-.upcoming-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.upcoming-list > li {
-  display: grid;
-  grid-template-columns: 104px 64px minmax(0, 1fr);
-  align-items: center;
-  column-gap: 10px;
-  padding: 7px 0;
-  font-size: 0.92rem;
-}
-
-.upcoming-day {
-  color: var(--fg-2);
-  font-weight: 600;
-}
-
-.upcoming-when {
-  color: var(--muted);
-  font-size: 0.82rem;
-}
-
-.upcoming-list > li.deadline .upcoming-when {
-  color: #d63a40;
-  font-weight: 700;
-}
-
-.upcoming-text {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.upcoming-more,
-.upcoming-empty {
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-
-@media (max-width: 640px) {
-  .upcoming {
-    padding: 16px 14px;
-  }
-
-  .upcoming-list > li {
-    grid-template-columns: 88px 52px minmax(0, 1fr);
-    font-size: 0.88rem;
-  }
-}
-
 /* 공휴일: 달력 칸 라벨·고른 날·홈 카드 */
 .cal-label.holiday {
   padding-left: 0;
@@ -3082,8 +3001,67 @@ a.cal-item:hover {
   font-size: 0.93rem;
 }
 
-.cal-item.holiday .cal-item-time,
-.upcoming-list > li.holiday .upcoming-when {
+.cal-item.holiday .cal-item-time {
   color: #e5484d;
   font-weight: 700;
+}
+
+/* 기간 일정 막대: 칸 안쪽 여백(6px)만큼 바깥으로 늘려 옆 칸 막대와 이어 붙인다 */
+.cal-bars {
+  display: grid;
+  gap: 2px;
+}
+
+.cal-bar {
+  position: relative;
+  z-index: 1;
+  height: 18px;
+  margin: 0 -7px;
+  padding: 0 7px;
+  overflow: hidden;
+  background: #e9e4fb;
+  color: #5b3fc4;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.cal-bar.start {
+  margin-left: 0;
+  padding-left: 6px;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+
+.cal-bar.end {
+  margin-right: 0;
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+
+.cal-bar.gap {
+  background: none;
+}
+
+@media (max-width: 640px) {
+  /* 좁은 화면: 글자 없이 얇은 선으로만 */
+  .cal-bars {
+    align-self: stretch;
+  }
+
+  .cal-bar {
+    height: 4px;
+    margin: 0 -4px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .cal-bar.start {
+    margin-left: 2px;
+  }
+
+  .cal-bar.end {
+    margin-right: 2px;
+  }
 }

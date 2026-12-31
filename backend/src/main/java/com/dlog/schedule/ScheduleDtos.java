@@ -14,18 +14,20 @@ public final class ScheduleDtos {
     private ScheduleDtos() {
     }
 
-    /** time 이 없으면 하루 종일 */
+    /** time 이 없으면 하루 종일, endDate 가 있으면 date~endDate 기간 일정 */
     public record EventRequest(
             @NotNull LocalDate date,
+            LocalDate endDate,
             LocalTime time,
             @NotBlank @Size(max = 200) String title,
             @Size(max = 1000) String memo
     ) {
     }
 
-    public record EventResponse(Long id, LocalDate date, LocalTime time, String title, String memo) {
+    /** @param endDate 기간 일정의 마지막 날. 하루 일정이면 null */
+    public record EventResponse(Long id, LocalDate date, LocalDate endDate, LocalTime time, String title, String memo) {
         static EventResponse from(ScheduleEvent e) {
-            return new EventResponse(e.getId(), e.getDate(), e.getTime(), e.getTitle(), e.getMemo());
+            return new EventResponse(e.getId(), e.getDate(), e.getEndDate(), e.getTime(), e.getTitle(), e.getMemo());
         }
     }
 

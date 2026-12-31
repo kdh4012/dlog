@@ -36,7 +36,7 @@ public class ScheduleService {
             throw new BusinessException(ErrorCode.INVALID_INPUT);
         }
         // 시각 없는(종일) 일정이 그날 맨 위. DB 마다 NULL 정렬 위치가 달라 정렬은 여기서 한다
-        var events = repository.findAllByDateBetween(from, to).stream()
+        var events = repository.findOverlapping(from, to).stream()
                 .sorted(Comparator.comparing(ScheduleEvent::getDate)
                         .thenComparing(ScheduleEvent::getTime, Comparator.nullsFirst(Comparator.naturalOrder()))
                         .thenComparing(ScheduleEvent::getId))
@@ -58,13 +58,13 @@ public class ScheduleService {
 
     @Transactional
     public EventResponse create(EventRequest r) {
-        return EventResponse.from(repository.save(new ScheduleEvent(r.date(), r.time(), r.title(), r.memo())));
+        return EventResponse.from(repository.save(new ScheduleEvent(r.date(), r.endDate(), r.time(), r.title(), r.memo())));
     }
 
     @Transactional
     public EventResponse update(Long id, EventRequest r) {
         ScheduleEvent e = findById(id);
-        e.update(r.date(), r.time(), r.title(), r.memo());
+        e.update(r.date(), r.endDate(), r.time(), r.title(), r.memo());
         return EventResponse.from(e);
     }
 
